@@ -21,25 +21,25 @@
   <title>Historical Charts · We Are All Traders</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.json">
-  <link rel="stylesheet" href="../css/app.css?v=9">
-  <script defer src="../data/catalog.js?v=9"></script>
-  <script defer src="../js/uploader.js?v=9"></script>
-  <script defer src="../js/i18n.js?v=9"></script>
-  <script defer src="../js/layout.js?v=9"></script>
-  <script defer src="../js/storage.js?v=9"></script>
-  <script defer src="../js/indicator-frame.js?v=9"></script>
-  <script defer src="../js/indicator-sandbox.js?v=9"></script>
-  <script defer src="../js/chart.js?v=9"></script>
-  <script defer src="../js/exporter.js?v=9"></script>
-  <script defer src="../js/replay.js?v=9"></script>
-  <script defer src="../js/modules.js?v=9"></script>
-  <script defer src="../js/customizer.js?v=9"></script>
-  <script defer src="../js/ai-connect.js?v=9"></script>
-  <script defer src="../js/chat.js?v=9"></script>
-  <script defer src="../js/drive-sync.js?v=9"></script>
-  <script defer src="../js/agent-bridge.js?v=9"></script>
-  <script defer src="../js/app.js?v=9"></script>
-  <script defer src="../js/mcp-bridge.js?v=9"></script>
+  <link rel="stylesheet" href="../css/app.css?v=10">
+  <script defer src="../data/catalog.js?v=10"></script>
+  <script defer src="../js/uploader.js?v=10"></script>
+  <script defer src="../js/i18n.js?v=10"></script>
+  <script defer src="../js/layout.js?v=10"></script>
+  <script defer src="../js/storage.js?v=10"></script>
+  <script defer src="../js/indicator-frame.js?v=10"></script>
+  <script defer src="../js/indicator-sandbox.js?v=10"></script>
+  <script defer src="../js/chart.js?v=10"></script>
+  <script defer src="../js/exporter.js?v=10"></script>
+  <script defer src="../js/replay.js?v=10"></script>
+  <script defer src="../js/modules.js?v=10"></script>
+  <script defer src="../js/customizer.js?v=10"></script>
+  <script defer src="../js/ai-connect.js?v=10"></script>
+  <script defer src="../js/chat.js?v=10"></script>
+  <script defer src="../js/drive-sync.js?v=10"></script>
+  <script defer src="../js/agent-bridge.js?v=10"></script>
+  <script defer src="../js/app.js?v=10"></script>
+  <script defer src="../js/mcp-bridge.js?v=10"></script>
 </head>
 <body data-layer="0" data-bench="0" data-preset="zen" data-chat="closed">
 
@@ -164,6 +164,7 @@
       <div class="chart-frame" id="chartFrame">
         <canvas id="chartCanvas" class="chart-canvas" data-tool="cursor" tabindex="0" aria-label="Price chart"></canvas>
         <div class="chart-legend" id="chartLegend"></div>
+        <button id="btnMobileRailToggle" class="mob-rail-fab" type="button" aria-expanded="false" aria-label="Toggle drawing tools" title="Drawing tools" data-i18n-title-ko="드로잉 도구 열기 · 닫기">✎</button>
 
         <div id="placeBanner" class="float-strip place-banner" hidden>
           <span id="placeBannerText"></span>
@@ -477,18 +478,23 @@
   </div>
 </dialog>
 
-<!-- MODAL: user CSV / JSON chart or private chart pack (.wat-pack.json) -->
-<dialog id="uploadDialog" class="wat-dialog" aria-labelledby="uploadTitle">
+<!-- MODAL: user CSV / JSON / SEC EDGAR XBRL / private chart pack (.wat-pack.json) -->
+<dialog id="uploadDialog" class="wat-dialog wide" aria-labelledby="uploadTitle">
   <header class="dlg-h">
     <div>
-      <div class="kicker">MY CHARTS · LOCAL ONLY</div>
-      <h2 id="uploadTitle" data-i18n-ko="내 CSV / JSON / 차트 팩 불러오기">Import CSV / JSON / Chart Pack</h2>
-      <p data-i18n-ko="고른 파일은 이 브라우저(IndexedDB)에만 남습니다. 내 Drive를 연결했다면 WeAreAllTraders/workspace.wat.json에도 담기고, 그 밖의 어떤 서버로도 가지 않아요.">Files stay strictly in your browser (IndexedDB) and your own Google Drive if connected — never sent to any server.</p>
+      <div class="kicker">MY CHARTS · LOCAL ONLY · ZERO PROXY</div>
+      <h2 id="uploadTitle" data-i18n-ko="CSV · SEC EDGAR 실적 · 차트 팩 불러오기">Import CSV · SEC EDGAR · Chart Pack</h2>
+      <p data-i18n-ko="고른 파일은 이 브라우저(IndexedDB)에만 남습니다. 외부 스크래핑·프록시 없이 사용자가 직접 받은 CSV와 미국 SEC EDGAR 공식 XBRL JSON을 로컬에서 즉시 파싱해요.">Files stay strictly in your browser (IndexedDB) and your own Google Drive if connected — zero server proxy, zero scraping.</p>
     </div>
     <button class="icon-btn" type="button" data-close-dialog="uploadDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
   </header>
-  <form id="uploadForm" class="dlg-body">
-    <label class="fld"><span data-i18n-ko="CSV · JSON · .wat-pack.json 파일 (TradingView · Yahoo Finance · Stooq · KRX/네이버/키움 자동 인식)">CSV · JSON · <code>.wat-pack.json</code> file (TradingView · Yahoo Finance · Stooq · KRX auto-detect)</span>
+  <div class="dialog-tabs" role="tablist">
+    <button class="tab-btn active" type="button" data-upload-tab="file" role="tab" aria-selected="true" data-i18n-ko="1. 파일 불러오기 (CSV · EDGAR · 팩)">1. Import File (CSV · EDGAR · Pack)</button>
+    <button class="tab-btn" type="button" data-upload-tab="open" role="tab" aria-selected="false" data-i18n-ko="2. 합법 오픈 시세 · SEC EDGAR 1클릭 가이드">2. Open Market Data &amp; SEC EDGAR Guide</button>
+  </div>
+
+  <form id="uploadForm" class="dlg-body upload-pane">
+    <label class="fld"><span data-i18n-ko="CSV · JSON · .wat-pack.json · SEC EDGAR companyfacts JSON (TradingView · Yahoo Finance · Stooq · KRX 자동 인식)">CSV · JSON · <code>.wat-pack.json</code> · SEC EDGAR <code>CIK*.json</code> (TradingView · Yahoo Finance · Stooq · KRX auto-detect)</span>
       <input id="uploadChartFile" type="file" accept=".csv,.json,.wat-pack.json,application/json,text/csv" required>
     </label>
     <label class="fld"><span data-i18n-ko="표시 이름 (선택 · 단일 차트만)">Display Title (optional · single chart)</span>
@@ -509,14 +515,14 @@
       </label>
     </div>
     <details class="guide-accordion">
-      <summary data-i18n-ko="프라이빗 차트 팩 형식 (.wat-pack.json)">Private Chart Pack format (<code>.wat-pack.json</code>)</summary>
+      <summary data-i18n-ko="프라이빗 차트 팩 (.wat-pack.json) 및 SEC EDGAR XBRL JSON 형식">Private Chart Pack (<code>.wat-pack.json</code>) &amp; SEC EDGAR XBRL JSON</summary>
       <pre class="cheat">{ "format": "wat-pack", "version": 1, "title": "My private pack",
   "charts": [
     { "id": "A01", "title": "…", "symbol": "…", "interval": "daily",
       "bars": [ { "date": "2020-01-02", "o": 1, "h": 2, "l": 1, "c": 2, "v": 1000 } ] },
     { "title": "…", "series": { "daily": [ … ], "weekly": [ … ] } }
   ] }</pre>
-      <p class="fine" data-i18n-ko="여러 차트를 한 파일로 묶어 한 번에 불러옵니다(최대 500개 · 64 MiB).">Bundle up to 500 charts (64 MiB) in one private pack. Loaded locally only.</p>
+      <p class="fine" data-i18n-ko="미국 SEC EDGAR 공식 companyfacts JSON(CIKxxxxxxxxxx.json)을 고르거나 차트에 드롭하면 분기 EPS YoY(%)와 매출 YoY(%)를 자동 추출해 현재 차트의 오닐 실적 스트립에 바로 매핑합니다.">Drop or select any official US SEC EDGAR <code>companyfacts</code> JSON (<code>CIKxxxxxxxxxx.json</code>) to automatically extract quarterly EPS YoY(%) &amp; Revenue YoY(%) onto the active chart's O'Neil earnings strip — 100% local, 0 external fetches.</p>
     </details>
     <p id="uploadErrorMsg" class="status-line err" role="alert"></p>
     <div class="btn-row">
@@ -525,6 +531,67 @@
       <button type="button" id="btnDownloadSamplePack" class="btn" data-i18n-ko="↓ 샘플 팩 받기">↓ Sample Pack</button>
     </div>
   </form>
+
+  <section id="uploadPaneOpen" class="dlg-body upload-pane hidden">
+    <div class="open-guide-grid">
+      <div class="open-guide-card">
+        <strong>1. TradingView CSV</strong>
+        <span data-i18n-ko="차트 우상단 ▾ → Export chart data → CSV 저장 후 차트에 드롭 (UNIX/ISO 시간 자동 인식).">Chart menu ▾ → Export chart data → Drop CSV onto chart (UNIX/ISO time auto-detected).</span>
+      </div>
+      <div class="open-guide-card">
+        <strong>2. Yahoo Finance CSV</strong>
+        <span data-i18n-ko="Historical Data → Download CSV → null 행을 안전하게 건너뛰고 주봉 자동 집계.">Historical Data → Download CSV → Safely skips null rows &amp; auto-aggregates weekly bars.</span>
+      </div>
+      <div class="open-guide-card">
+        <strong>3. Stooq Open CSV</strong>
+        <span data-i18n-ko="아래 생성기로 공식 Stooq CSV 링크를 열어 저장한 뒤 그대로 차트에 드롭.">Use the link generator below to open the official Stooq CSV directly and drop it here.</span>
+      </div>
+      <div class="open-guide-card">
+        <strong>4. KRX / 네이버 / 키움 CSV</strong>
+        <span data-i18n-ko="한글 헤더(일자·시가·고가·저가·종가·거래량)와 쉼표 숫자, YYYY.MM.DD 날짜 자동 인식.">Auto-detects Korean headers, comma-formatted KRW numbers, and YYYY.MM.DD dates.</span>
+      </div>
+    </div>
+
+    <div class="open-gen-box">
+      <div class="open-gen-head">
+        <strong data-i18n-ko="Stooq 합법 공개 CSV 직접 다운로드 URL 생성기">Stooq Open CSV Direct Download URL Generator</strong>
+        <span class="open-gen-tag">BYOD · 0 PROXY</span>
+      </div>
+      <div class="open-preset-row">
+        <button class="mini" type="button" data-stooq-preset="AAPL.US">AAPL.US</button>
+        <button class="mini" type="button" data-stooq-preset="NVDA.US">NVDA.US</button>
+        <button class="mini" type="button" data-stooq-preset="MSFT.US">MSFT.US</button>
+        <button class="mini" type="button" data-stooq-preset="005930.KR">005930.KR</button>
+      </div>
+      <div class="open-gen-row">
+        <input id="stooqTicker" type="text" value="AAPL.US" spellcheck="false" placeholder="e.g. AAPL.US, NVDA.US, 005930.KR" aria-label="Stooq ticker">
+        <select id="stooqInterval" aria-label="Stooq interval">
+          <option value="d" selected>Daily (d)</option>
+          <option value="w">Weekly (w)</option>
+        </select>
+        <a id="stooqDownloadLink" class="btn solid" href="https://stooq.com/q/d/l/?s=aapl.us&i=d" target="_blank" rel="noopener noreferrer" data-i18n-ko="Stooq CSV 받기 ↗">Download Stooq CSV ↗</a>
+      </div>
+      <code id="stooqUrlPreview" class="open-gen-url">https://stooq.com/q/d/l/?s=aapl.us&amp;i=d</code>
+    </div>
+
+    <div class="open-gen-box">
+      <div class="open-gen-head">
+        <strong data-i18n-ko="SEC EDGAR 공식 XBRL 분기 실적 (EPS · 매출 YoY) JSON">SEC EDGAR Official XBRL Quarterly Earnings (EPS &amp; Revenue YoY)</strong>
+        <span class="open-gen-tag">PUBLIC DOMAIN · $0</span>
+      </div>
+      <p class="fine" data-i18n-ko="미국 연방정부 퍼블릭 도메인 공시 JSON을 브라우저에서 저장한 뒤 이 창이나 차트에 그대로 드롭하면 현재 차트의 오닐 분기 실적 스트립에 EPS/매출 YoY(%)가 자동 매핑됩니다.">Save the official US federal public-domain <code>companyfacts</code> JSON from SEC EDGAR and drop it onto this chart to map quarterly EPS &amp; Revenue YoY(%) onto the O'Neil earnings strip.</p>
+      <div class="open-preset-row">
+        <button class="mini" type="button" data-edgar-preset="0000320193">AAPL · 0000320193</button>
+        <button class="mini" type="button" data-edgar-preset="0001045810">NVDA · 0001045810</button>
+        <button class="mini" type="button" data-edgar-preset="0000789019">MSFT · 0000789019</button>
+      </div>
+      <div class="open-gen-row">
+        <input id="edgarCik" type="text" value="0000320193" inputmode="numeric" spellcheck="false" placeholder="10-digit CIK (e.g. 0000320193)" aria-label="SEC EDGAR CIK">
+        <a id="edgarDownloadLink" class="btn solid" href="https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json" target="_blank" rel="noopener noreferrer" data-i18n-ko="SEC EDGAR JSON 열기 ↗">Open SEC EDGAR JSON ↗</a>
+      </div>
+      <code id="edgarUrlPreview" class="open-gen-url">https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json</code>
+    </div>
+  </section>
 </dialog>
 
 <!-- MODAL: blind 60s result and shareable PNG card -->
@@ -556,7 +623,7 @@
   <div class="drop-overlay-card">
     <span class="drop-overlay-kicker">LOCAL IMPORT · ZERO UPLOAD</span>
     <strong class="drop-overlay-title" data-i18n-ko="CSV · 차트 팩 · .wat.json 파일을 여기에 놓으세요">Drop CSV, Chart Pack, or .wat.json</strong>
-    <span class="drop-overlay-sub">TradingView · Yahoo Finance · Stooq · KRX/Naver/Kiwoom · .wat-pack.json · .wat.json · .wat-ind.json</span>
+    <span class="drop-overlay-sub">TradingView · Yahoo Finance · Stooq · KRX/Naver/Kiwoom · SEC EDGAR CIK*.json · .wat-pack.json · .wat.json · .wat-ind.json</span>
   </div>
 </div>
 

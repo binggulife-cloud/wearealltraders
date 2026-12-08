@@ -516,6 +516,41 @@
       return drop.length;
     },
 
+    setChartFundamentals(fundamentals, meta) {
+      if (!Array.isArray(fundamentals) || !fundamentals.length) return 0;
+      const cid = this.workspace.chartId;
+      const active = this.getActiveChart();
+      if (!active) return 0;
+      const entity = meta && meta.entityName ? String(meta.entityName) : 'SEC EDGAR';
+      this.pushUndo('SEC EDGAR 실적 연결 · ' + entity);
+      const clean = fundamentals.map((q) => ({
+        quarter: String(q.quarter || '').slice(0, 8),
+        date: String(q.date || ''),
+        eps: Number(q.eps) || 0,
+        epsYoY: q.epsYoY == null ? null : Number(q.epsYoY),
+        salesM: q.salesM == null ? 0 : Number(q.salesM),
+        salesYoY: q.salesYoY == null ? null : Number(q.salesYoY),
+        source: q.source || 'sec-edgar-xbrl'
+      }));
+      if (this.workspace.localCharts && Object.hasOwn(this.workspace.localCharts, cid)) {
+        const next = Object.assign({}, this.workspace.localCharts);
+        next[cid] = Object.assign({}, next[cid], { fundamentals: clean, fundamentalsMeta: meta || { source: 'sec-edgar-xbrl' } });
+        this.workspace.localCharts = next;
+        this.rebuildChartRegistry();
+      } else {
+        active.fundamentals = clean;
+        active.fundamentalsMeta = meta || { source: 'sec-edgar-xbrl' };
+      }
+      if (this.scene && this.scene.ui && this.scene.ui.fund === 'off') {
+        this.scene.ui.fund = 'strip';
+      }
+      if (this.scene && this.scene.panels && (this.scene.panels.fundamentalsRatio == null || this.scene.panels.fundamentalsRatio <= 0)) {
+        this.scene.panels.fundamentalsRatio = 11;
+      }
+      this.emit('fundamentals');
+      return clean.length;
+    },
+
     emit(reason, origin) {
       this.stateRevision += 1;
       this.workspace.revision = (this.workspace.revision || 0) + 1;

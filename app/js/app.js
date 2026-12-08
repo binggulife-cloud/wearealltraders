@@ -199,6 +199,11 @@
     onTool() {
       const rail = global.WATLayout.instances.get('rail');
       if (rail && rail.mod.update) rail.mod.update('tool');
+      if (global.innerWidth <= 760 && document.body.dataset.mobRail === 'open') {
+        document.body.dataset.mobRail = '';
+        const fab = $('btnMobileRailToggle');
+        if (fab) fab.setAttribute('aria-expanded', 'false');
+      }
     },
 
     onPlayState() {
@@ -527,6 +532,77 @@
       $('btnSell').addEventListener('click', () => replay.trade('sell50'));
       $('btnCloseAll').addEventListener('click', () => replay.trade('close'));
       $('btnCancelPlace').addEventListener('click', () => global.WATChart.setTool('cursor'));
+      if ($('btnMobileRailToggle')) {
+        $('btnMobileRailToggle').addEventListener('click', () => {
+          const open = document.body.dataset.mobRail !== 'open';
+          document.body.dataset.mobRail = open ? 'open' : '';
+          $('btnMobileRailToggle').setAttribute('aria-expanded', String(open));
+        });
+      }
+
+      /* upload modal tabs & open market data URL generators (Stooq / SEC EDGAR) */
+      document.querySelectorAll('[data-upload-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.uploadTab;
+          document.querySelectorAll('[data-upload-tab]').forEach((b) => {
+            const on = b.dataset.uploadTab === tab;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          const f = $('uploadForm');
+          const p = $('uploadPaneOpen');
+          if (f) f.classList.toggle('hidden', tab !== 'file');
+          if (p) p.classList.toggle('hidden', tab !== 'open');
+        });
+      });
+
+      const syncStooqGen = () => {
+        const tickerEl = $('stooqTicker');
+        const tfEl = $('stooqInterval');
+        const linkEl = $('stooqDownloadLink');
+        const codeEl = $('stooqUrlPreview');
+        if (!tickerEl || !linkEl || !codeEl) return;
+        const url = W.files.buildStooqUrl(tickerEl.value, tfEl ? tfEl.value : 'd');
+        codeEl.textContent = url || t('Enter a valid ticker (e.g. AAPL.US, 005930.KR)', '유효한 티커를 입력하세요 (예: AAPL.US, 005930.KR)');
+        if (url) {
+          linkEl.href = url;
+          linkEl.classList.remove('hidden');
+        } else {
+          linkEl.removeAttribute('href');
+          linkEl.classList.add('hidden');
+        }
+      };
+      if ($('stooqTicker')) $('stooqTicker').addEventListener('input', syncStooqGen);
+      if ($('stooqInterval')) $('stooqInterval').addEventListener('change', syncStooqGen);
+      document.querySelectorAll('[data-stooq-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if ($('stooqTicker')) $('stooqTicker').value = btn.dataset.stooqPreset;
+          syncStooqGen();
+        });
+      });
+
+      const syncEdgarGen = () => {
+        const cikEl = $('edgarCik');
+        const linkEl = $('edgarDownloadLink');
+        const codeEl = $('edgarUrlPreview');
+        if (!cikEl || !linkEl || !codeEl) return;
+        const url = W.files.buildEdgarCikUrl(cikEl.value);
+        codeEl.textContent = url || t('Enter a numeric SEC CIK (up to 10 digits)', '숫자 CIK(최대 10자리)를 입력하세요');
+        if (url) {
+          linkEl.href = url;
+          linkEl.classList.remove('hidden');
+        } else {
+          linkEl.removeAttribute('href');
+          linkEl.classList.add('hidden');
+        }
+      };
+      if ($('edgarCik')) $('edgarCik').addEventListener('input', syncEdgarGen);
+      document.querySelectorAll('[data-edgar-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if ($('edgarCik')) $('edgarCik').value = btn.dataset.edgarPreset;
+          syncEdgarGen();
+        });
+      });
 
       /* dialogs */
       document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
@@ -578,7 +654,13 @@
           replay.stopPlay();
           replay.endBlind60(true);
           let done;
-          if (res.kind === 'pack') {
+          if (res.kind === 'fundamentals') {
+            const count = store.setChartFundamentals(res.fundamentals, { source: res.source, entityName: res.entityName, cik: res.cik });
+            done = t(
+              'Mapped ' + count + ' SEC EDGAR quarters (' + res.entityName + ') onto the earnings strip.',
+              'SEC EDGAR 분기 실적 ' + count + '개(' + res.entityName + ')를 현재 차트에 매핑했어요.'
+            );
+          } else if (res.kind === 'pack') {
             const base = store.undoStack.length;
             store.addLocalCharts(res.charts, '차트 팩 · ' + res.title);
             const skip = res.skipped.length ? ' ' + res.skipped.length + '개는 형식이 맞지 않아 건너뛰었어요 (#' + res.skipped[0].no + ': ' + res.skipped[0].reason + ').' : '';
@@ -594,7 +676,7 @@
               '내 차트 "' + res.chart.title + '"' + fmtTag + ' (' + (dLen ? '일봉 ' + dLen + ' · ' : '') + '주봉 ' + wLen + ')을(를) 열었어요.'
             );
           }
-          global.WATChart.resetView();
+          if (res.kind !== 'fundamentals') global.WATChart.resetView();
           global.WATSandbox.recomputeAll();
           $('uploadDialog').close();
           $('uploadForm').reset();
@@ -695,6 +777,18 @@
 
       const text = await W.files.read(file, 64 * 1024 * 1024);
       const parsed = JSON.parse(text);
+
+      /* 0) SEC EDGAR XBRL companyfacts JSON (Public Domain quarterly EPS & Revenue YoY) */
+      if (W.files.isEdgarCompanyFacts(parsed)) {
+        const edgar = W.files.parseEdgarCompanyFacts(parsed);
+        const count = store.setChartFundamentals(edgar.fundamentals, { source: edgar.source, entityName: edgar.entityName, cik: edgar.cik });
+        await global.WATSandbox.recomputeAll();
+        this.toast(t(
+          'Mapped ' + count + ' SEC EDGAR quarters (' + edgar.entityName + ') onto the earnings strip.',
+          'SEC EDGAR 분기 실적 ' + count + '개(' + edgar.entityName + ')를 현재 차트에 매핑했어요.'
+        ), { ms: 6000 });
+        return;
+      }
 
       /* 1) Indicator pack (.wat-ind.json) */
       if (lower.endsWith('.wat-ind.json') || (parsed && !Array.isArray(parsed) && (parsed.format === 'wat-indicator-pack' || parsed.format === 'wat-indicators'))) {

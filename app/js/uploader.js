@@ -429,13 +429,242 @@
     return { id: packId, title, charts, skipped };
   }
 
-  /* One door for the chart menu & drag-and-drop: CSV, single-chart JSON, or private pack. */
+  /* ---- Legal open market data URL builders (zero fetch; user opens & drops CSV/JSON locally) ---- */
+  function buildStooqUrl(rawTicker, interval = "d") {
+    const cleaned = String(rawTicker || "").trim().replace(/\s+/g, "");
+    if (!cleaned) return "";
+    let sym = cleaned.toLowerCase();
+    if (!/^[a-z0-9._^-]{1,24}$/.test(sym)) return "";
+    if (!sym.includes(".") && !sym.startsWith("^")) {
+      sym = /^\d{6}$/.test(sym) ? sym + ".kr" : sym + ".us";
+    }
+    const tf = interval === "w" || interval === "weekly" ? "w" : "d";
+    return "https://stooq.com/q/d/l/?s=" + encodeURIComponent(sym) + "&i=" + tf;
+  }
+
+  function buildEdgarCikUrl(rawCik) {
+    const digits = String(rawCik || "").replace(/\D/g, "");
+    if (!digits || digits.length > 10) return "";
+    const padded = digits.padStart(10, "0");
+    return "https://data.sec.gov/api/xbrl/companyfacts/CIK" + padded + ".json";
+  }
+
+  /* ---- SEC EDGAR XBRL companyfacts JSON parser (Public Domain, 100% local) ---- */
+  function isEdgarCompanyFacts(obj) {
+    return Boolean(
+      obj &&
+      typeof obj === "object" &&
+      !Array.isArray(obj) &&
+      obj.facts &&
+      typeof obj.facts === "object" &&
+      (obj.facts["us-gaap"] || obj.facts["ifrs-full"])
+    );
+  }
+
+  function _daysBetween(a, b) {
+    return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
+  }
+
+  function _extractEdgarSeries(factsRoot, tagSpecs, unitMatcher) {
+    const allowedForms = /^(10-Q|10-K|20-F|6-K|10-Q\/A|10-K\/A)$/i;
+    const rawItems = [];
+    for (let prio = 0; prio < tagSpecs.length; prio++) {
+      const [ns, tag] = tagSpecs[prio];
+      const concept = factsRoot && factsRoot[ns] && factsRoot[ns][tag];
+      if (!concept || !concept.units || typeof concept.units !== "object") continue;
+      const unitKeys = Object.keys(concept.units);
+      const chosenKey = unitKeys.find(unitMatcher) || unitKeys[0];
+      const list = chosenKey && Array.isArray(concept.units[chosenKey]) ? concept.units[chosenKey] : [];
+      for (const item of list) {
+        if (!item || typeof item.val !== "number" || !Number.isFinite(item.val)) continue;
+        const end = parseDate(item.end);
+        if (!end) continue;
+        const start = parseDate(item.start);
+        const filed = parseDate(item.filed) || end;
+        if (item.form && !allowedForms.test(String(item.form).trim())) continue;
+        const days = start ? _daysBetween(start, end) : null;
+        rawItems.push({
+          prio,
+          start,
+          end,
+          filed,
+          days,
+          val: item.val,
+          fp: String(item.fp || "").toUpperCase(),
+          frame: String(item.frame || "")
+        });
+      }
+    }
+
+    const quarterly = new Map();
+    const annual = new Map();
+
+    const upsert = (map, key, rec) => {
+      const prev = map.get(key);
+      if (!prev) {
+        map.set(key, { ...rec, earliestFiled: rec.filed, latestFiled: rec.filed });
+        return;
+      }
+      const earliestFiled = rec.filed < prev.earliestFiled ? rec.filed : prev.earliestFiled;
+      const preferNew = rec.prio < prev.prio || (rec.prio === prev.prio && rec.filed >= prev.latestFiled);
+      if (preferNew) {
+        map.set(key, { ...rec, earliestFiled, latestFiled: rec.filed > prev.latestFiled ? rec.filed : prev.latestFiled });
+      } else {
+        prev.earliestFiled = earliestFiled;
+      }
+    };
+
+    for (const r of rawItems) {
+      const isQ = r.days != null ? (r.days >= 55 && r.days <= 115) : /^Q[1-4]$/.test(r.fp);
+      const isFY = r.days != null ? (r.days >= 330 && r.days <= 390) : r.fp === "FY";
+      const key = r.end.slice(0, 7);
+      if (isQ) upsert(quarterly, key, r);
+      else if (isFY) upsert(annual, key, r);
+    }
+
+    // Derive Q4 from FY - (Q1 + Q2 + Q3) when standalone Q4 is not reported in 10-K
+    const qListSnapshot = Array.from(quarterly.values());
+    for (const fy of annual.values()) {
+      const hasQ4 = qListSnapshot.some((q) => Math.abs(_daysBetween(q.end, fy.end)) <= 16);
+      if (hasQ4 || !fy.start) continue;
+      const subQs = qListSnapshot
+        .filter((q) => q.end > fy.start && q.end < fy.end && _daysBetween(q.end, fy.end) >= 45)
+        .sort((a, b) => a.end.localeCompare(b.end));
+      if (subQs.length === 3) {
+        const sum3 = subQs[0].val + subQs[1].val + subQs[2].val;
+        const q4Val = +(fy.val - sum3).toFixed(4);
+        const key = fy.end.slice(0, 7);
+        upsert(quarterly, key, {
+          prio: fy.prio + 10,
+          start: subQs[2].end,
+          end: fy.end,
+          filed: fy.earliestFiled,
+          days: 91,
+          val: q4Val,
+          fp: "Q4",
+          frame: ""
+        });
+      }
+    }
+
+    return Array.from(quarterly.values()).sort((a, b) => a.end.localeCompare(b.end));
+  }
+
+  function _quarterLabel(endDate, frame) {
+    const m = String(frame || "").match(/^CY(\d{4})Q([1-4])/i);
+    if (m) return m[1].slice(2) + "Q" + m[2];
+    const yr = endDate.slice(2, 4);
+    const mo = Number(endDate.slice(5, 7)) || 1;
+    const q = Math.min(4, Math.max(1, Math.ceil(mo / 3)));
+    return yr + "Q" + q;
+  }
+
+  function _findPriorYear(list, endDate) {
+    let best = null;
+    let bestDiff = Infinity;
+    for (const item of list) {
+      const gap = _daysBetween(item.end, endDate);
+      if (gap >= 320 && gap <= 410) {
+        const diff = Math.abs(gap - 365);
+        if (diff < bestDiff) { bestDiff = diff; best = item; }
+      }
+    }
+    return best;
+  }
+
+  function parseEdgarCompanyFacts(obj) {
+    if (!isEdgarCompanyFacts(obj)) throw Error("Not a valid SEC EDGAR companyfacts JSON");
+    const facts = obj.facts;
+    const epsTags = [
+      ["us-gaap", "EarningsPerShareDiluted"],
+      ["us-gaap", "EarningsPerShareBasic"],
+      ["us-gaap", "EarningsPerShareBasicAndDiluted"],
+      ["ifrs-full", "DilutedEarningsLossPerShare"],
+      ["ifrs-full", "BasicEarningsLossPerShare"]
+    ];
+    const revTags = [
+      ["us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"],
+      ["us-gaap", "Revenues"],
+      ["us-gaap", "SalesRevenueNet"],
+      ["us-gaap", "SalesRevenueGoodsNet"],
+      ["us-gaap", "RevenueFromContractWithCustomerIncludingAssessedTax"],
+      ["us-gaap", "SalesRevenueServicesNet"],
+      ["ifrs-full", "Revenue"],
+      ["ifrs-full", "RevenueFromContractsWithCustomers"]
+    ];
+
+    const epsSeries = _extractEdgarSeries(facts, epsTags, (k) => /usd\/shares/i.test(k));
+    const revSeries = _extractEdgarSeries(facts, revTags, (k) => /^usd$/i.test(k));
+    if (!epsSeries.length && !revSeries.length) {
+      throw Error("No quarterly EPS or Revenue facts found in SEC EDGAR JSON");
+    }
+
+    const revByMonth = new Map();
+    revSeries.forEach((r) => revByMonth.set(r.end.slice(0, 7), r));
+    const epsByMonth = new Map();
+    epsSeries.forEach((e) => epsByMonth.set(e.end.slice(0, 7), e));
+
+    const allMonths = Array.from(new Set([...epsByMonth.keys(), ...revByMonth.keys()])).sort();
+    const out = [];
+    for (const ym of allMonths) {
+      const e = epsByMonth.get(ym) || null;
+      const r = revByMonth.get(ym) || null;
+      const end = (e && e.end) || (r && r.end);
+      if (!end) continue;
+      const date = (e && e.earliestFiled) || (r && r.earliestFiled) || end;
+      const eps = e ? +e.val.toFixed(2) : 0;
+      const prevE = e ? _findPriorYear(epsSeries, e.end) : null;
+      let epsYoY = null;
+      if (e && prevE && Math.abs(prevE.val) >= 0.005) {
+        epsYoY = Math.round(((e.val - prevE.val) / Math.abs(prevE.val)) * 100);
+      }
+      const salesM = r ? Math.round(r.val / 1e6) : 0;
+      const prevR = r ? _findPriorYear(revSeries, r.end) : null;
+      let salesYoY = null;
+      if (r && prevR && prevR.val > 0) {
+        salesYoY = Math.round(((r.val - prevR.val) / prevR.val) * 100);
+      }
+      out.push({
+        quarter: _quarterLabel(end, (e && e.frame) || (r && r.frame)),
+        date,
+        periodEnd: end,
+        eps,
+        epsYoY,
+        salesM,
+        salesYoY,
+        source: "sec-edgar-xbrl"
+      });
+    }
+
+    const trimmed = out
+      .filter((q) => validDate(q.date))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(-60);
+    if (!trimmed.length) throw Error("No valid quarterly records could be aligned from SEC EDGAR JSON");
+
+    const cikDigits = String(obj.cik ?? "").replace(/\D/g, "");
+    const cik = cikDigits ? cikDigits.padStart(10, "0") : "";
+    const entityName = String(obj.entityName || "").trim().slice(0, 100) || (cik ? "CIK " + cik : "SEC EDGAR");
+    return {
+      kind: "fundamentals",
+      source: "sec-edgar-xbrl",
+      entityName,
+      cik,
+      fundamentals: trimmed,
+      quarters: trimmed.length
+    };
+  }
+
+  /* One door for the chart menu & drag-and-drop: CSV, single-chart JSON, private pack, or SEC EDGAR JSON. */
   async function importFile(file, options = {}) {
     const name = file && file.name || "";
     const csv = /\.csv$/i.test(name);
     if (!csv && !/\.json$/i.test(name)) throw Error("Choose a CSV, JSON or .wat-pack.json file");
     const text = await read(file, csv ? limit : packLimit);
     const input = csv ? csvRows(text) : JSON.parse(text);
+    if (!csv && isEdgarCompanyFacts(input)) {
+      return parseEdgarCompanyFacts(input);
+    }
     if (!csv && input && !Array.isArray(input) && input.format === "wat-pack") {
       return { kind: "pack", ...normalizePack(input) };
     }
@@ -465,6 +694,8 @@
 
   W.files = {
     aggregate,
+    buildEdgarCikUrl,
+    buildStooqUrl,
     csvRows,
     detectCsvFormat,
     download,
@@ -472,9 +703,11 @@
     importFile,
     indicators,
     inferInterval,
+    isEdgarCompanyFacts,
     normalizeChart,
     normalizePack,
     parseDate,
+    parseEdgarCompanyFacts,
     parseNumber,
     read,
     toCSV,

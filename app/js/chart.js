@@ -100,6 +100,7 @@
     hoverX: null,
     hoverY: null,
     hoverBar: null,
+    pinnedCrosshair: null, // { bar, price, y } pinned via touch tap or long-press
     isDragging: false,
     dragStartX: 0,
     dragViewStart: 0,
@@ -108,6 +109,11 @@
     axisDrag: null,       // { kind: 'price'|'time', ... }
     dividerDrag: null,    // { kind: 'rs'|'vol'|'fund', startY, startRatio, inner, innerAll, pushedUndo }
     annDrag: null,        // { id, startX, startY, startPrice, orig, moved, pushedUndo }
+    _pointers: null,      // Map<pointerId, { x, y, type }> for multi-touch pinch-to-zoom
+    _pinch: null,         // { dist, midX, startViewStart, startViewEnd, span }
+    _touchMeta: null,     // { id, startX, startY, startTs, moved, longPressed }
+    _longPressTimer: 0,
+    _lastTap: null,       // { ts, x, y } for touch double-tap Auto-fit
     hoverDivider: null,
     hoverZone: null,
     tool: 'cursor',
@@ -167,6 +173,9 @@
         this.viewEnd = total - 1;
       }
       this.priceScaleZoom = 1;
+      this.pinnedCrosshair = null;
+      this.hoverX = null;
+      this.hoverY = null;
       this.measure = null;
       this.selectedId = null;
       this.requestDraw();
@@ -258,11 +267,12 @@
       return { bar, price };
     },
 
-    hitDivider(p) {
+    hitDivider(p, tol) {
       const L = this._lastLayout;
       if (!L || p.x > L.plotW) return null;
+      const pad = tol || 6;
       for (const d of this._dividers) {
-        if (Math.abs(p.y - d.y) <= 6) return d;
+        if (Math.abs(p.y - d.y) <= pad) return d;
       }
       return null;
     },
@@ -299,7 +309,46 @@
 
     bindEvents() {
       const c = this.canvas;
+      this._pointers = new Map();
       const pos = (e) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      const clearLongPress = () => {
+        if (this._longPressTimer) { clearTimeout(this._longPressTimer); this._longPressTimer = 0; }
+      };
+      const pinCrosshairAt = (p) => {
+        const L = this._lastLayout;
+        if (!L) return;
+        const bar = clamp(Math.round(L.xToBar(clamp(p.x, L.padL, L.plotW))), 0, L.last);
+        const y = clamp(p.y, L.priceTop, L.timeY);
+        const price = +L.yToPrice(clamp(y, L.priceTop, L.priceTop + L.priceH)).toFixed(2);
+        this.pinnedCrosshair = { bar, price, y };
+        this.hoverX = L.barToX(bar);
+        this.hoverY = y;
+      };
+      const startPinch = () => {
+        const L = this._lastLayout;
+        if (!L || this._pointers.size < 2) return;
+        clearLongPress();
+        this.isDragging = false;
+        this.axisDrag = null;
+        this.dividerDrag = null;
+        this.annDrag = null;
+        this.drawDrag = null;
+        this._touchMeta = null;
+        this.pinnedCrosshair = null;
+        this.hoverX = null;
+        this.hoverY = null;
+        c.classList.remove('dragging');
+        const pts = Array.from(this._pointers.values());
+        const dist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+        const midX = (pts[0].x + pts[1].x) / 2;
+        this._pinch = {
+          dist,
+          midRatio: clamp(midX / Math.max(1, L.plotW), 0.05, 0.95),
+          startViewStart: this.viewStart,
+          startViewEnd: this.viewEnd,
+          span: Math.max(12, this.viewEnd - this.viewStart)
+        };
+      };
 
       c.addEventListener('wheel', (e) => {
         e.preventDefault();
@@ -315,28 +364,42 @@
       }, { passive: false });
 
       c.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || !this._lastLayout) return;
+        if ((e.pointerType !== 'touch' && e.button !== 0) || !this._lastLayout) return;
         c.focus({ preventScroll: true });
         const p = pos(e);
         const L = this._lastLayout;
+        const isTouch = e.pointerType === 'touch';
+        if (isTouch) {
+          this._pointers.set(e.pointerId, { x: p.x, y: p.y, type: 'touch' });
+          if (this._pointers.size >= 2) {
+            try { c.setPointerCapture(e.pointerId); } catch (_) {}
+            startPinch();
+            this.requestDraw();
+            return;
+          }
+        }
         const tool = this.tool;
+        const axisPad = isTouch ? 10 : 0;
         if (tool === 'cursor') {
           this.measure = null;
           /* 1. Right Price Axis vertical drag → price scale zoom */
-          if (p.x > L.plotW && p.y >= L.priceTop && p.y <= L.priceTop + L.priceH) {
-            this.axisDrag = { kind: 'price', startY: p.y, startZoom: this.priceScaleZoom };
+          if (p.x > L.plotW - axisPad && p.y >= L.priceTop && p.y <= L.priceTop + L.priceH) {
+            this.axisDrag = { kind: 'price', startX: p.x, startY: p.y, startZoom: this.priceScaleZoom, moved: false, isTouch };
             c.dataset.hoverZone = 'price-axis';
             c.setPointerCapture(e.pointerId);
             this.requestDraw();
             return;
           }
           /* 2. Bottom Time Axis horizontal drag → bar density zoom */
-          if (p.y >= L.timeY && p.x <= L.plotW) {
+          if (p.y >= L.timeY - axisPad && p.x <= L.plotW) {
             this.axisDrag = {
               kind: 'time',
               startX: p.x,
+              startY: p.y,
               startSpan: Math.max(12, this.viewEnd - this.viewStart),
-              startEnd: this.viewEnd
+              startEnd: this.viewEnd,
+              moved: false,
+              isTouch
             };
             c.dataset.hoverZone = 'time-axis';
             c.setPointerCapture(e.pointerId);
@@ -344,7 +407,7 @@
             return;
           }
           /* 3. Internal panel divider drag (Price ↔ RS ↔ Volume ↔ Earnings) */
-          const div = this.hitDivider(p);
+          const div = this.hitDivider(p, isTouch ? 14 : 6);
           if (div) {
             const panels = global.WATStore.scene.panels || {};
             const startRatio = div.kind === 'rs'
@@ -389,7 +452,23 @@
               return;
             }
           }
-          /* 5. Main chart body pan */
+          /* 5. Main chart body pan (+ touch tap/long-press crosshair pin) */
+          if (isTouch) {
+            clearLongPress();
+            this._touchMeta = { id: e.pointerId, startX: p.x, startY: p.y, startTs: performance.now(), moved: false, longPressed: false };
+            this._longPressTimer = setTimeout(() => {
+              this._longPressTimer = 0;
+              if (this._touchMeta && this._touchMeta.id === e.pointerId && !this._touchMeta.moved && !this._pinch) {
+                this._touchMeta.longPressed = true;
+                this.isDragging = false;
+                c.classList.remove('dragging');
+                pinCrosshairAt(p);
+                this.requestDraw();
+              }
+            }, 380);
+          } else {
+            this.pinnedCrosshair = null;
+          }
           this.isDragging = true;
           this.dragStartX = e.clientX;
           this.dragViewStart = this.viewStart;
@@ -412,10 +491,52 @@
 
       c.addEventListener('pointermove', (e) => {
         const p = pos(e);
-        this.hoverX = p.x;
-        this.hoverY = p.y;
         const L = this._lastLayout;
+        const isTouch = e.pointerType === 'touch';
+        if (isTouch && this._pointers.has(e.pointerId)) {
+          this._pointers.set(e.pointerId, { x: p.x, y: p.y, type: 'touch' });
+        }
+        /* Two-finger pinch-to-zoom on X axis */
+        if (this._pinch && this._pointers.size >= 2 && L) {
+          const total = global.WATStore.getActiveBars().length;
+          if (total > 12) {
+            const pts = Array.from(this._pointers.values());
+            const curDist = Math.max(10, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+            const scale = this._pinch.dist / curDist;
+            const nextSpan = clamp(Math.round(this._pinch.span * scale), 16, total - 1);
+            const anchor = this._pinch.startViewStart + this._pinch.span * this._pinch.midRatio;
+            let ns = Math.round(anchor - nextSpan * this._pinch.midRatio);
+            let ne = ns + nextSpan;
+            if (ns < 0) { ns = 0; ne = Math.min(total - 1, nextSpan); }
+            if (ne > total - 1) { ne = total - 1; ns = Math.max(0, ne - nextSpan); }
+            this.viewStart = ns;
+            this.viewEnd = ne;
+            this.requestDraw();
+          }
+          return;
+        }
+        if (isTouch && this._touchMeta && this._touchMeta.id === e.pointerId) {
+          if (this._touchMeta.longPressed) {
+            pinCrosshairAt(p);
+            this.requestDraw();
+            return;
+          }
+          if (Math.hypot(p.x - this._touchMeta.startX, p.y - this._touchMeta.startY) > 8) {
+            this._touchMeta.moved = true;
+            clearLongPress();
+            this.pinnedCrosshair = null;
+          }
+        }
+        if (!isTouch) {
+          this.hoverX = p.x;
+          this.hoverY = p.y;
+          this.pinnedCrosshair = null;
+        } else if (!this.pinnedCrosshair) {
+          this.hoverX = null;
+          this.hoverY = null;
+        }
         if (this.axisDrag && L) {
+          if (Math.hypot(p.x - this.axisDrag.startX, p.y - this.axisDrag.startY) > 6) this.axisDrag.moved = true;
           if (this.axisDrag.kind === 'price') {
             const dy = p.y - this.axisDrag.startY;
             this.priceScaleZoom = clamp(this.axisDrag.startZoom * Math.exp(-dy * 0.008), 0.25, 4.0);
@@ -513,15 +634,35 @@
           this.viewStart = this.dragViewStart;
           this.viewEnd = this.dragViewEnd;
           this.pan(shift);
-        } else {
+        } else if (!isTouch) {
           this.updateHoverZone(p);
         }
         this.requestDraw();
       });
 
-      const endPointer = () => {
+      const endPointer = (e) => {
+        clearLongPress();
+        const isTouch = e && e.pointerType === 'touch';
+        const p = e ? pos(e) : null;
+        if (e && this._pointers.has(e.pointerId)) this._pointers.delete(e.pointerId);
+        if (this._pinch) {
+          if (this._pointers.size < 2) this._pinch = null;
+          this.requestDraw();
+          return;
+        }
         if (this.axisDrag) {
+          const ad = this.axisDrag;
           this.axisDrag = null;
+          if (ad.isTouch && !ad.moved && p) {
+            const now = performance.now();
+            if (this._lastTap && (now - this._lastTap.ts) < 340 && Math.hypot(p.x - this._lastTap.x, p.y - this._lastTap.y) < 34) {
+              this._lastTap = null;
+              if (ad.kind === 'price') this.priceScaleZoom = 1;
+              else this.resetView();
+            } else {
+              this._lastTap = { ts: now, x: p.x, y: p.y };
+            }
+          }
           this.requestDraw();
           return;
         }
@@ -555,12 +696,43 @@
           this.requestDraw();
           return;
         }
-        if (!this.isDragging) return;
-        this.isDragging = false;
-        c.classList.remove('dragging');
+        const meta = (isTouch && this._touchMeta && e && this._touchMeta.id === e.pointerId) ? this._touchMeta : null;
+        if (meta) this._touchMeta = null;
+        if (this.isDragging) {
+          this.isDragging = false;
+          c.classList.remove('dragging');
+        }
+        if (meta && !meta.moved && !meta.longPressed && p && this._lastLayout) {
+          const now = performance.now();
+          const L = this._lastLayout;
+          if (this._lastTap && (now - this._lastTap.ts) < 340 && Math.hypot(p.x - this._lastTap.x, p.y - this._lastTap.y) < 34) {
+            this._lastTap = null;
+            this.pinnedCrosshair = null;
+            this.hoverX = null;
+            this.hoverY = null;
+            if (p.x > L.plotW - 10 && p.y <= L.priceTop + L.priceH) this.priceScaleZoom = 1;
+            else this.resetView();
+          } else {
+            this._lastTap = { ts: now, x: p.x, y: p.y };
+            if (p.x <= L.plotW && p.y <= L.timeY) {
+              if (this.pinnedCrosshair && Math.abs(L.barToX(this.pinnedCrosshair.bar) - p.x) < Math.max(18, L.barStep * 1.5)) {
+                this.pinnedCrosshair = null;
+                this.hoverX = null;
+                this.hoverY = null;
+              } else {
+                pinCrosshairAt(p);
+              }
+            }
+          }
+          this.requestDraw();
+        }
       };
       c.addEventListener('pointerup', endPointer);
-      c.addEventListener('pointercancel', () => {
+      c.addEventListener('pointercancel', (e) => {
+        clearLongPress();
+        if (e && this._pointers.has(e.pointerId)) this._pointers.delete(e.pointerId);
+        if (this._pointers.size < 2) this._pinch = null;
+        this._touchMeta = null;
         this.axisDrag = null;
         this.dividerDrag = null;
         this.annDrag = null;
@@ -569,10 +741,13 @@
         c.classList.remove('dragging');
         this.requestDraw();
       });
-      c.addEventListener('pointerleave', () => {
-        this.hoverX = null;
-        this.hoverY = null;
-        this.hoverBar = null;
+      c.addEventListener('pointerleave', (e) => {
+        if (e && e.pointerType === 'touch') return;
+        if (!this.pinnedCrosshair) {
+          this.hoverX = null;
+          this.hoverY = null;
+          this.hoverBar = null;
+        }
         this.hoverDivider = null;
         this.hoverZone = null;
         delete c.dataset.hoverZone;
@@ -852,7 +1027,7 @@
       const useLog = scene.scale !== 'linear';
       const f = useLog ? (v) => Math.log(Math.max(1e-6, v)) : (v) => v;
       const span = f(hi) - f(lo) || Math.abs(f(hi)) * 0.02 || 1;
-      const headroom = card ? 0.08 : Math.max(0.09, 72 / Math.max(120, priceH));
+      const headroom = card ? 0.08 : Math.max(0.09, (width < 560 ? 108 : 72) / Math.max(120, priceH));
       const rawTop = f(hi) + span * headroom;
       const rawBot = f(lo) - span * 0.07;
       const pZoom = o.interactive ? clamp(this.priceScaleZoom || 1, 0.25, 4.0) : 1;
@@ -1576,7 +1751,12 @@
           uiFont(10.5, 500);
           ctx.fillStyle = P.axis;
           ctx.fillText(t('Quarterly · YoY', '분기 실적 · 전년 대비'), plotX + 9, fundTop + (panel ? 30 : 15));
-          ctx.fillText(t('Synthetic · Report date', '합성 · 공개일에 정렬'), plotX + 9, fundTop + (panel ? 45 : 28));
+          const isEdgar = funds.some((q) => q && q.source === 'sec-edgar-xbrl');
+          ctx.fillText(
+            isEdgar ? t('SEC EDGAR · Report date', 'SEC EDGAR · 공시일 정렬') : t('Synthetic · Report date', '합성 · 공개일에 정렬'),
+            plotX + 9,
+            fundTop + (panel ? 45 : 28)
+          );
         }
         const maxYoY = Math.max(60, ...funds.map((q) => Math.max(q.epsYoY || 0, q.salesYoY || 0)));
         const tone = (v) => (v == null ? P.axis : v < 0 ? P.down : P.axis2);
@@ -1817,29 +1997,66 @@
       /* ================= crosshair ================= */
       let readout = i1;
       this.hoverBar = null;
-      if (o.interactive && o.hoverX != null && o.hoverY != null && o.hoverX >= plotX && o.hoverX <= ax && o.hoverY >= 0 && o.hoverY <= timeY) {
-        const hiIdx = clamp(Math.round(xToBar(o.hoverX)), i0, i1);
+      const pin = o.interactive ? this.pinnedCrosshair : null;
+      const effHoverX = pin ? X(clamp(pin.bar, i0, i1)) : o.hoverX;
+      const effHoverY = pin ? clamp(pin.y, 0, timeY) : o.hoverY;
+      if (o.interactive && effHoverX != null && effHoverY != null && effHoverX >= plotX && effHoverX <= ax && effHoverY >= 0 && effHoverY <= timeY) {
+        const hiIdx = pin ? clamp(pin.bar, i0, i1) : clamp(Math.round(xToBar(effHoverX)), i0, i1);
         readout = hiIdx;
         this.hoverBar = hiIdx;
         const x = px(X(hiIdx));
-        ctx.strokeStyle = P.cross;
+        ctx.strokeStyle = pin ? P.amber : P.cross;
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.moveTo(x, 0); ctx.lineTo(x, timeY);
-        ctx.moveTo(plotX, px(o.hoverY)); ctx.lineTo(ax, px(o.hoverY));
+        ctx.moveTo(plotX, px(effHoverY)); ctx.lineTo(ax, px(effHoverY));
         ctx.stroke();
         ctx.setLineDash([]);
-        if (o.hoverY < priceTop + priceH) tagBox(fmt.price(yToPrice(o.hoverY)), o.hoverY, P.tagBg, P.tagFg);
+        if (effHoverY < priceTop + priceH) tagBox(fmt.price(yToPrice(effHoverY)), effHoverY, pin ? P.amber : P.tagBg, pin ? P.plot : P.tagFg);
         mono(10.5, 700);
         const text = blind ? 'BAR #' + hiIdx : bars[hiIdx].date;
         const tw = ctx.measureText(text).width + 14;
         const tx = clamp(x - tw / 2, plotX, ax - tw);
-        ctx.fillStyle = P.tagBg;
+        ctx.fillStyle = pin ? P.amber : P.tagBg;
         ctx.fillRect(tx, timeY + 1, tw, timeH - 2);
-        ctx.fillStyle = P.tagFg;
+        ctx.fillStyle = pin ? P.plot : P.tagFg;
         ctx.textAlign = 'left';
         ctx.fillText(text, tx + 7, timeY + 16);
+
+        /* Pinned touch OHLCV floating card */
+        if (pin && bars[hiIdx]) {
+          const bk = bars[hiIdx];
+          const bprev = bars[hiIdx - 1] || bk;
+          const bchg = (bk.c / bprev.c - 1) * 100;
+          const lines = [
+            (blind ? 'BAR #' + hiIdx : bk.date) + '  ' + fmt.pct(bchg, 2),
+            'O ' + (bk.o != null ? fmt.price(bk.o) : '—') + '  H ' + fmt.price(bk.h),
+            'L ' + fmt.price(bk.l) + '  C ' + fmt.price(bk.c),
+            'VOL ' + fmt.vol(bk.v)
+          ];
+          mono(10, 600);
+          const cw = Math.max(...lines.map((ln) => ctx.measureText(ln).width)) + 16;
+          const ch = lines.length * 14 + 10;
+          const boxX = x > plotX + plotW * 0.55 ? clamp(x - cw - 12, plotX + 6, ax - cw - 6) : clamp(x + 12, plotX + 6, ax - cw - 6);
+          const boxY = clamp(priceTop + 44, priceTop + 6, Math.max(priceTop + 6, priceTop + priceH - ch - 6));
+          ctx.save();
+          ctx.fillStyle = P.plot;
+          ctx.globalAlpha = 0.94;
+          ctx.fillRect(boxX, boxY, cw, ch);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = P.amber;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px(boxX), px(boxY), cw, ch);
+          ctx.fillStyle = P.amber;
+          ctx.fillRect(boxX, boxY, 2.5, ch);
+          ctx.textAlign = 'left';
+          lines.forEach((ln, idx) => {
+            ctx.fillStyle = idx === 0 ? P.amber : P.axis2;
+            ctx.fillText(ln, boxX + 8, boxY + 14 + idx * 14);
+          });
+          ctx.restore();
+        }
       }
 
       return {

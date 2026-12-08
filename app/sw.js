@@ -5,7 +5,7 @@
    ========================================================================== */
 'use strict';
 
-const CACHE_NAME = 'wat-static-v9';
+const CACHE_NAME = 'wat-static-v10';
 const PRECACHE = [
   './',
   './index.html',
@@ -18,25 +18,25 @@ const PRECACHE = [
   './indicator-frame.html',
   './manifest.json',
   './favicon.svg',
-  './css/app.css?v=9',
-  './data/catalog.js?v=9',
-  './js/uploader.js?v=9',
-  './js/i18n.js?v=9',
-  './js/layout.js?v=9',
-  './js/storage.js?v=9',
-  './js/indicator-frame.js?v=9',
-  './js/indicator-sandbox.js?v=9',
-  './js/chart.js?v=9',
-  './js/exporter.js?v=9',
-  './js/replay.js?v=9',
-  './js/modules.js?v=9',
-  './js/customizer.js?v=9',
-  './js/ai-connect.js?v=9',
-  './js/chat.js?v=9',
-  './js/drive-sync.js?v=9',
-  './js/agent-bridge.js?v=9',
-  './js/app.js?v=9',
-  './js/mcp-bridge.js?v=9'
+  './css/app.css?v=10',
+  './data/catalog.js?v=10',
+  './js/uploader.js?v=10',
+  './js/i18n.js?v=10',
+  './js/layout.js?v=10',
+  './js/storage.js?v=10',
+  './js/indicator-frame.js?v=10',
+  './js/indicator-sandbox.js?v=10',
+  './js/chart.js?v=10',
+  './js/exporter.js?v=10',
+  './js/replay.js?v=10',
+  './js/modules.js?v=10',
+  './js/customizer.js?v=10',
+  './js/ai-connect.js?v=10',
+  './js/chat.js?v=10',
+  './js/drive-sync.js?v=10',
+  './js/agent-bridge.js?v=10',
+  './js/app.js?v=10',
+  './js/mcp-bridge.js?v=10'
 ];
 
 self.addEventListener('install', (event) => {
