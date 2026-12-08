@@ -8,29 +8,38 @@
   <meta name="theme-color" content="#090B0E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="We Are All Traders · Zero-login historical chart workbench. Everything below the header is one plain scene.wat.json, synced to your own Google Drive.">
+  <meta name="description" content="We Are All Traders · Zero-login historical chart workbench. Drop any stock CSV, replay bar-by-bar, and sync plain scene.wat.json to your own Google Drive.">
+  <link rel="canonical" href="https://wearealltraders.org/historicalcharts/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="We Are All Traders">
+  <meta property="og:title" content="Historical Charts · We Are All Traders">
+  <meta property="og:description" content="Zero-login historical chart workbench. Drop TradingView, Yahoo Finance, Stooq, or KRX CSVs, replay bar-by-bar, and sync plain JSON to your own Google Drive.">
+  <meta property="og:url" content="https://wearealltraders.org/historicalcharts/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Historical Charts · We Are All Traders">
+  <meta name="twitter:description" content="Zero-login historical chart workbench. Drop stock CSVs, replay bar-by-bar, and sync plain JSON to your own Google Drive.">
   <title>Historical Charts · We Are All Traders</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.json">
-  <link rel="stylesheet" href="../css/app.css?v=8">
-  <script defer src="../data/catalog.js?v=8"></script>
-  <script defer src="../js/uploader.js?v=8"></script>
-  <script defer src="../js/i18n.js?v=8"></script>
-  <script defer src="../js/layout.js?v=8"></script>
-  <script defer src="../js/storage.js?v=8"></script>
-  <script defer src="../js/indicator-frame.js?v=8"></script>
-  <script defer src="../js/indicator-sandbox.js?v=8"></script>
-  <script defer src="../js/chart.js?v=8"></script>
-  <script defer src="../js/exporter.js?v=8"></script>
-  <script defer src="../js/replay.js?v=8"></script>
-  <script defer src="../js/modules.js?v=8"></script>
-  <script defer src="../js/customizer.js?v=8"></script>
-  <script defer src="../js/ai-connect.js?v=8"></script>
-  <script defer src="../js/chat.js?v=8"></script>
-  <script defer src="../js/drive-sync.js?v=8"></script>
-  <script defer src="../js/agent-bridge.js?v=8"></script>
-  <script defer src="../js/app.js?v=8"></script>
-  <script defer src="../js/mcp-bridge.js?v=8"></script>
+  <link rel="stylesheet" href="../css/app.css?v=9">
+  <script defer src="../data/catalog.js?v=9"></script>
+  <script defer src="../js/uploader.js?v=9"></script>
+  <script defer src="../js/i18n.js?v=9"></script>
+  <script defer src="../js/layout.js?v=9"></script>
+  <script defer src="../js/storage.js?v=9"></script>
+  <script defer src="../js/indicator-frame.js?v=9"></script>
+  <script defer src="../js/indicator-sandbox.js?v=9"></script>
+  <script defer src="../js/chart.js?v=9"></script>
+  <script defer src="../js/exporter.js?v=9"></script>
+  <script defer src="../js/replay.js?v=9"></script>
+  <script defer src="../js/modules.js?v=9"></script>
+  <script defer src="../js/customizer.js?v=9"></script>
+  <script defer src="../js/ai-connect.js?v=9"></script>
+  <script defer src="../js/chat.js?v=9"></script>
+  <script defer src="../js/drive-sync.js?v=9"></script>
+  <script defer src="../js/agent-bridge.js?v=9"></script>
+  <script defer src="../js/app.js?v=9"></script>
+  <script defer src="../js/mcp-bridge.js?v=9"></script>
 </head>
 <body data-layer="0" data-bench="0" data-preset="zen" data-chat="closed">
 
@@ -461,6 +470,10 @@
     </div>
     <p class="fine" data-i18n-ko="모든 계산과 저장은 당신의 브라우저와 당신의 저장소에서만 이뤄집니다.">All computation and storage stay strictly inside your browser and your own storage.</p>
     <p class="fine" data-i18n-ko="교육 · 연구 목적의 도구입니다. 투자 권유나 개별 투자자문을 제공하지 않습니다.">Educational &amp; research tool only. Not investment advice.</p>
+    <div class="btn-row">
+      <a class="btn" href="../donate/" data-i18n-ko="투명 장부 · 후원 ($0) ↗">Ledger $0 · Transparency ↗</a>
+      <a class="btn" href="../privacy/" data-i18n-ko="개인정보 처리방침 ↗">Privacy Policy ↗</a>
+    </div>
   </div>
 </dialog>
 
@@ -475,7 +488,7 @@
     <button class="icon-btn" type="button" data-close-dialog="uploadDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
   </header>
   <form id="uploadForm" class="dlg-body">
-    <label class="fld"><span data-i18n-ko="CSV · JSON · .wat-pack.json 파일 (date,o,h,l,c,v)">CSV · JSON · <code>.wat-pack.json</code> file (<code>date,o,h,l,c,v</code>)</span>
+    <label class="fld"><span data-i18n-ko="CSV · JSON · .wat-pack.json 파일 (TradingView · Yahoo Finance · Stooq · KRX/네이버/키움 자동 인식)">CSV · JSON · <code>.wat-pack.json</code> file (TradingView · Yahoo Finance · Stooq · KRX auto-detect)</span>
       <input id="uploadChartFile" type="file" accept=".csv,.json,.wat-pack.json,application/json,text/csv" required>
     </label>
     <label class="fld"><span data-i18n-ko="표시 이름 (선택 · 단일 차트만)">Display Title (optional · single chart)</span>
@@ -538,6 +551,14 @@
     </div>
   </div>
 </dialog>
+
+<div class="drop-overlay" id="dropOverlay" role="region" aria-label="Drop files to import" hidden>
+  <div class="drop-overlay-card">
+    <span class="drop-overlay-kicker">LOCAL IMPORT · ZERO UPLOAD</span>
+    <strong class="drop-overlay-title" data-i18n-ko="CSV · 차트 팩 · .wat.json 파일을 여기에 놓으세요">Drop CSV, Chart Pack, or .wat.json</strong>
+    <span class="drop-overlay-sub">TradingView · Yahoo Finance · Stooq · KRX/Naver/Kiwoom · .wat-pack.json · .wat.json · .wat-ind.json</span>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p class="noscript">This chart workbench runs entirely in your browser. Enable JavaScript to open without any server.</p></noscript>

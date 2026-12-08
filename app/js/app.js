@@ -586,7 +586,13 @@
             if (global.WATChat) global.WATChat.post({ role: 'bot', state: 'ok', kinds: ['chart'], base, text: done + ' 종목 메뉴 검색이나 아래 버튼으로 넘겨 보세요. 팩은 공개 사이트에 올라가지 않아요.' });
           } else {
             store.addLocalChart(res.chart);
-            done = '항해일지에 적었어요 — 내 차트 "' + res.chart.title + '"을(를) 추가했습니다.';
+            const dLen = res.chart.series.daily ? res.chart.series.daily.length : 0;
+            const wLen = res.chart.series.weekly ? res.chart.series.weekly.length : 0;
+            const fmtTag = res.meta && res.meta.label ? ' · ' + res.meta.label : '';
+            done = t(
+              'Loaded "' + res.chart.title + '"' + fmtTag + ' (' + (dLen ? dLen + 'D / ' : '') + wLen + 'W bars).',
+              '내 차트 "' + res.chart.title + '"' + fmtTag + ' (' + (dLen ? '일봉 ' + dLen + ' · ' : '') + '주봉 ' + wLen + ')을(를) 열었어요.'
+            );
           }
           global.WATChart.resetView();
           global.WATSandbox.recomputeAll();
@@ -594,9 +600,11 @@
           $('uploadForm').reset();
           this.toast(done, res.kind === 'pack' ? { ms: 7000 } : null);
         } catch (err) {
-          errEl.textContent = '가져오기 오류: ' + err.message;
+          errEl.textContent = t('Import error: ', '가져오기 오류: ') + err.message;
         }
       });
+
+      this.bindDragDrop();
 
       /* keyboard */
       document.addEventListener('keydown', (e) => {
@@ -654,6 +662,231 @@
       store.subscribe((reason) => this.sync(reason));
     },
 
+    /* ---- universal direct canvas drag & drop ---- */
+    async handleDroppedFile(file) {
+      if (!file) return;
+      const store = global.WATStore;
+      const replay = global.WATReplay;
+      const W = global.WATModules;
+      const name = String(file.name || '');
+      const lower = name.toLowerCase();
+
+      if (lower.endsWith('.csv')) {
+        const res = await W.files.importFile(file, { interval: 'auto' });
+        replay.stopPlay();
+        replay.endBlind60(true);
+        store.addLocalChart(res.chart);
+        global.WATChart.resetView();
+        global.WATSandbox.recomputeAll();
+        const dLen = res.chart.series.daily ? res.chart.series.daily.length : 0;
+        const wLen = res.chart.series.weekly ? res.chart.series.weekly.length : 0;
+        const fmtTag = res.meta && res.meta.label ? res.meta.label : 'CSV';
+        const skipNote = res.meta && res.meta.skipped ? ' · ' + res.meta.skipped + ' skipped' : '';
+        this.toast(t(
+          'Loaded "' + res.chart.title + '" (' + fmtTag + ' · ' + (dLen ? dLen + 'D / ' : '') + wLen + 'W' + skipNote + ')',
+          '"' + res.chart.title + '" 불러옴 (' + fmtTag + ' · ' + (dLen ? '일봉 ' + dLen + ' / ' : '') + '주봉 ' + wLen + ')'
+        ), { ms: 5500 });
+        return;
+      }
+
+      if (!lower.endsWith('.json')) {
+        throw new Error(t('Supported files: .csv, .json, .wat-pack.json, .wat.json, .wat-ind.json', '지원 형식: .csv, .json, .wat-pack.json, .wat.json, .wat-ind.json'));
+      }
+
+      const text = await W.files.read(file, 64 * 1024 * 1024);
+      const parsed = JSON.parse(text);
+
+      /* 1) Indicator pack (.wat-ind.json) */
+      if (lower.endsWith('.wat-ind.json') || (parsed && !Array.isArray(parsed) && (parsed.format === 'wat-indicator-pack' || parsed.format === 'wat-indicators'))) {
+        const added = global.WATSandbox.importPackText(text);
+        await global.WATSandbox.recomputeAll();
+        this.toast(t('Installed ' + added + ' script indicator(s) from ' + name, name + '에서 스크립트 지표 ' + added + '개를 설치했어요.'));
+        return;
+      }
+
+      /* 2) Workspace backup (.wat.json) */
+      if (parsed && !Array.isArray(parsed) && (parsed.format === 'wat-workspace' || (parsed.sha256 && parsed.workspace) || (parsed.workspace && parsed.scene))) {
+        await store.restoreBackupObject(parsed, 'restore');
+        await global.WATSandbox.recomputeAll();
+        this.toast(t('Restored workspace backup: ' + name, '워크스페이스 백업을 복원했어요: ' + name));
+        return;
+      }
+
+      /* 3) Scene patch / scene.wat.json */
+      if (parsed && !Array.isArray(parsed) && (parsed.format === 'wat-scene' || (parsed.layout && parsed.style && !parsed.bars && !parsed.series))) {
+        const res = global.WATCustomizer.applyPatch(parsed, 'Dropped ' + name);
+        if (res && res.ok === false) throw new Error(res.error || 'Invalid scene.wat.json');
+        this.toast(t('Applied scene from ' + name, name + ' 씬 설정을 적용했어요.'));
+        return;
+      }
+
+      /* 4) Private chart pack (.wat-pack.json) */
+      if (parsed && !Array.isArray(parsed) && parsed.format === 'wat-pack') {
+        const pack = W.files.normalizePack(parsed);
+        replay.stopPlay();
+        replay.endBlind60(true);
+        store.addLocalCharts(pack.charts, '차트 팩 · ' + pack.title);
+        global.WATChart.resetView();
+        global.WATSandbox.recomputeAll();
+        this.toast(t(
+          'Loaded pack "' + pack.title + '" (' + pack.charts.length + ' charts).',
+          '프라이빗 팩 "' + pack.title + '" (차트 ' + pack.charts.length + '개)을 불러왔어요.'
+        ), { ms: 6500 });
+        return;
+      }
+
+      /* 5) Single chart JSON */
+      const chart = W.files.normalizeChart(parsed, { title: name.replace(/\.[^.]+$/, ''), interval: 'auto' });
+      replay.stopPlay();
+      replay.endBlind60(true);
+      store.addLocalChart(chart);
+      global.WATChart.resetView();
+      global.WATSandbox.recomputeAll();
+      this.toast(t('Loaded chart "' + chart.title + '".', '차트 "' + chart.title + '"을(를) 불러왔어요.'));
+    },
+
+    bindDragDrop() {
+      const overlay = $('dropOverlay');
+      if (!overlay) return;
+      let dragDepth = 0;
+      const hasFiles = (e) => Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+      const hide = () => { dragDepth = 0; overlay.hidden = true; };
+
+      window.addEventListener('dragenter', (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth += 1;
+        overlay.hidden = false;
+      });
+      window.addEventListener('dragover', (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        overlay.hidden = false;
+      });
+      window.addEventListener('dragleave', (e) => {
+        if (!hasFiles(e)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) overlay.hidden = true;
+      });
+      window.addEventListener('drop', async (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        hide();
+        const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+        for (const file of files) {
+          try {
+            await this.handleDroppedFile(file);
+          } catch (err) {
+            this.toast(t('Drop import failed: ', '파일 불러오기 실패: ') + (err && err.message ? err.message : String(err)), { ms: 6000 });
+          }
+        }
+      });
+      window.addEventListener('blur', hide);
+    },
+
+    /* ---- accurate external (third-party) request counter ---- */
+    countExternalRequests() {
+      if (location.protocol === 'file:') return { count: 0, cf: 0, hosts: [] };
+      const hosts = new Set();
+      let count = 0;
+      let cf = 0;
+      try {
+        const entries = performance.getEntriesByType('resource') || [];
+        for (let i = 0; i < entries.length; i++) {
+          const name = entries[i] && entries[i].name;
+          if (!name) continue;
+          let u;
+          try { u = new URL(name, location.href); } catch (e) { continue; }
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') continue;
+          if (u.origin === location.origin) continue;
+          if (u.hostname === 'static.cloudflareinsights.com' || u.hostname === 'cloudflareinsights.com') {
+            cf += 1;
+          } else {
+            count += 1;
+            hosts.add(u.hostname);
+          }
+        }
+      } catch (e) { /* performance API unavailable */ }
+      return { count, cf, hosts: Array.from(hosts) };
+    },
+
+    enhanceStatusPanel(inst) {
+      if (!inst || !inst.el) return inst;
+      const right = inst.el.querySelector('.st-right');
+      if (!right) return inst;
+
+      /* Locate the EXT REQ span & counter <b> inside status bar */
+      let extSpan = null;
+      let extVal = null;
+      for (const child of Array.from(right.children)) {
+        if (child.tagName === 'SPAN' && child.textContent && child.textContent.trim().startsWith('EXT REQ')) {
+          extSpan = child;
+          extVal = child.querySelector('b');
+          break;
+        }
+      }
+
+      const syncExt = () => {
+        if (!extVal) return;
+        const stats = this.countExternalRequests();
+        extVal.textContent = stats.count === 0 && stats.cf > 0 ? '0 (+CF)' : String(stats.count);
+        if (extSpan) {
+          if (stats.count === 0 && stats.cf > 0) {
+            extSpan.title = t(
+              '0 external app requests (+' + stats.cf + ' Cloudflare Web Analytics beacon)',
+              '앱 외부 요청 0건 (+Cloudflare Web Analytics 비콘 ' + stats.cf + '건)'
+            );
+          } else if (stats.count > 0) {
+            extSpan.title = t(
+              'External origin requests (' + stats.hosts.join(', ') + ')',
+              '외부 오리진 요청 (' + stats.hosts.join(', ') + ')'
+            );
+          } else {
+            extSpan.title = t(
+              'External origin requests (0 before connect)',
+              '이 페이지가 다른 오리진으로 보낸 요청 수 (연결 전에는 0)'
+            );
+          }
+        }
+      };
+
+      /* Add /donate/ (Transparency) and /privacy/ (Privacy) links cleanly before llms.txt */
+      const llmsLink = right.querySelector('a.st-link');
+      const donateLink = document.createElement('a');
+      donateLink.className = 'st-link';
+      donateLink.href = '../donate/';
+      donateLink.textContent = t('Transparency', '투명성');
+      donateLink.title = t('Operating ledger & donations ($0 server cost)', '투명 운영 장부 · 후원');
+
+      const privacyLink = document.createElement('a');
+      privacyLink.className = 'st-link';
+      privacyLink.href = '../privacy/';
+      privacyLink.textContent = t('Privacy', '개인정보');
+      privacyLink.title = t('Privacy Policy & Google Drive scope disclosure', '개인정보 처리방침 · Google Drive 권한 안내');
+
+      if (llmsLink) {
+        right.insertBefore(donateLink, llmsLink);
+        right.insertBefore(privacyLink, llmsLink);
+      } else {
+        right.append(donateLink, privacyLink);
+      }
+
+      const origUpdate = inst.update;
+      inst.update = (reason) => {
+        if (origUpdate) origUpdate(reason);
+        donateLink.textContent = t('Transparency', '투명성');
+        privacyLink.textContent = t('Privacy', '개인정보');
+        syncExt();
+      };
+
+      try {
+        new PerformanceObserver(() => { setTimeout(syncExt, 0); }).observe({ type: 'resource', buffered: false });
+      } catch (e) { /* count still refreshes on every update */ }
+      setTimeout(syncExt, 0);
+      return inst;
+    },
+
     init() {
       const store = global.WATStore;
       try {
@@ -672,7 +905,10 @@
       store.applyThemeDom();
       store.getMotionAnnotations(store.workspace.chartId);
       global.WATLayout.mount($('stage'), {
-        create: (type, node) => global.WATPanels.create(type, node),
+        create: (type, node) => {
+          const inst = global.WATPanels.create(type, node);
+          return type === 'status' ? this.enhanceStatusPanel(inst) : inst;
+        },
         onLayout: () => { if (global.WATChart.canvas) global.WATChart.resize(true); },
         layer: () => this.ui.layer
       });

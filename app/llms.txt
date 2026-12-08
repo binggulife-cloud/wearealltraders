@@ -3,6 +3,8 @@ Release: synthetic-v1. Ships three independently generated synthetic fixtures un
 
 ## Entry points
 - /historicalcharts/
+- /privacy/
+- /donate/
 - /data/manifest.json
 - /data/charts/SYN-001.json
 - /data/charts/SYN-001-daily.csv
@@ -26,7 +28,7 @@ Deep link: /historicalcharts/#layer=1&preset=terminal&tab=ai&chart=SYN-002&tf=da
 - Bar replay: nothing after the cursor bar is read, scaled, drawn, listed or exported. Today's Blind (60s) hides ticker, dates and hints, then scores a sealed Entry / Wait / Stop decision against the pivot.
 - Paper trading (B buy, V sell 50%, X close) with average cost line; the trade pad sizes a position from account risk (default 1%) and stop distance.
 - Script indicators run in an opaque-origin iframe + Blob Worker with a 1,500ms kill. Three built-ins, three community catalog items, .wat-ind.json import/export.
-- User CSV/JSON chart upload (kept in IndexedDB only), public CSV/JSON download, transparent $0 operating ledger.
+- Universal real-world stock CSV/JSON drag-and-drop importer (kept in IndexedDB only): auto-detects TradingView CSV (UNIX s/ms or ISO time), Yahoo Finance CSV (safely skipping null/NaN rows), Stooq CSV, and Korean KRX/Naver/Kiwoom CSV (comma-formatted numbers & YYYY.MM.DD / YYYY/MM/DD dates). Daily CSVs automatically aggregate into ISO-week (Mon–Fri) OHLCV weekly bars with 10W/40W and 50D/200D moving averages. Dragging any .csv, .json, .wat-pack.json, .wat.json, or .wat-ind.json file onto the browser window routes and loads it immediately. Public CSV/JSON download and transparent $0 operating ledger (/donate/, /privacy/).
 - Private chart packs: one .wat-pack.json file {format: "wat-pack", version: 1, title, charts: [{id?, title, symbol?, interval: "daily"|"weekly", bars: [{date, o, h, l, c, v, benchmark?}] | series: {daily, weekly}, fundamentals?, annotations?}]} loads up to 500 charts at once from a file the user picks on their own machine or their own Drive folder. Pack charts are stored only in the browser's IndexedDB and, when the user has connected storage, in their own WeAreAllTraders/workspace.wat.json. The public bundle ships no pack and the page never fetches one.
 
 ## scene.wat.json (format wat-scene, schemaVersion 1)

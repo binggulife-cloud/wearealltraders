@@ -5,34 +5,38 @@
    ========================================================================== */
 'use strict';
 
-const CACHE_NAME = 'wat-static-v8';
+const CACHE_NAME = 'wat-static-v9';
 const PRECACHE = [
   './',
   './index.html',
   './historicalcharts/',
   './historicalcharts/index.html',
+  './privacy/',
+  './privacy/page.css',
+  './privacy/page.js',
+  './donate/',
   './indicator-frame.html',
   './manifest.json',
   './favicon.svg',
-  './css/app.css?v=8',
-  './data/catalog.js?v=8',
-  './js/uploader.js?v=8',
-  './js/i18n.js?v=8',
-  './js/layout.js?v=8',
-  './js/storage.js?v=8',
-  './js/indicator-frame.js?v=8',
-  './js/indicator-sandbox.js?v=8',
-  './js/chart.js?v=8',
-  './js/exporter.js?v=8',
-  './js/replay.js?v=8',
-  './js/modules.js?v=8',
-  './js/customizer.js?v=8',
-  './js/ai-connect.js?v=8',
-  './js/chat.js?v=8',
-  './js/drive-sync.js?v=8',
-  './js/agent-bridge.js?v=8',
-  './js/app.js?v=8',
-  './js/mcp-bridge.js?v=8'
+  './css/app.css?v=9',
+  './data/catalog.js?v=9',
+  './js/uploader.js?v=9',
+  './js/i18n.js?v=9',
+  './js/layout.js?v=9',
+  './js/storage.js?v=9',
+  './js/indicator-frame.js?v=9',
+  './js/indicator-sandbox.js?v=9',
+  './js/chart.js?v=9',
+  './js/exporter.js?v=9',
+  './js/replay.js?v=9',
+  './js/modules.js?v=9',
+  './js/customizer.js?v=9',
+  './js/ai-connect.js?v=9',
+  './js/chat.js?v=9',
+  './js/drive-sync.js?v=9',
+  './js/agent-bridge.js?v=9',
+  './js/app.js?v=9',
+  './js/mcp-bridge.js?v=9'
 ];
 
 self.addEventListener('install', (event) => {

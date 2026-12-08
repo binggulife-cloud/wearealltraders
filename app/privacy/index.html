@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="We Are All Traders Privacy Policy — Zero accounts, zero server database, zero cookies, and strict Google Drive drive.file least-privilege BYOS.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="page.css">
+  <title>Privacy Policy — We Are All Traders</title>
+</head>
+<body>
+  <header class="site-top">
+    <a class="brand" href="../index.html">
+      <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <g transform="rotate(45 12 12)"><path class="bm-ink" d="M12 1.5v21"/><rect class="bm-ink bm-body" x="9" y="6" width="6" height="12"/></g>
+        <g transform="rotate(-45 12 12)"><path class="bm-accent" d="M12 1.5v21"/><rect class="bm-accent bm-fill" x="9" y="6" width="6" height="12"/></g>
+      </svg>
+      <span class="brand-word">WE ARE ALL TRADERS<i>.ORG</i></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="../historicalcharts/index.html">Charts</a>
+      <a href="../donate/index.html">Ledger</a>
+      <a href="./index.html" aria-current="page">Privacy</a>
+    </nav>
+    <div class="lang-seg" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="ko" aria-pressed="false">KO</button>
+    </div>
+  </header>
+
+  <main class="doc-wrap">
+    <!-- ==================== ENGLISH (DEFAULT) ==================== -->
+    <article data-lang="en">
+      <p class="eyebrow">PRIVACY POLICY &amp; DATA SOVEREIGNTY · EFFECTIVE DEC 2026</p>
+      <h1>Your charts and records belong to you — not our servers.</h1>
+      <p class="lead">We Are All Traders (<code>wearealltraders.org</code>) is a static, local-first open-source chart study studio. We do not run a user database, we do not require accounts, and we never collect your trades, notes, or API keys.</p>
+
+      <div class="meta-bar">
+        <span class="pill ok">ACCOUNTS: <b>0</b></span>
+        <span class="pill ok">SERVER DB: <b>0</b></span>
+        <span class="pill ok">COOKIES: <b>0</b></span>
+        <span class="pill ok">AD TRACKERS: <b>0</b></span>
+        <span class="pill">GOOGLE SCOPE: <b>drive.file ONLY</b></span>
+      </div>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">01</span> Zero Accounts, Zero Server Database, Zero Cookies</h2>
+        <p>We Are All Traders is hosted as static files on Cloudflare Pages. There is no user registration, no login wall, no session cookie, and no backend application server storing personal data.</p>
+        <ul class="doc-list">
+          <li><strong>No Personal Identifiers Collected:</strong> We do not ask for your name, email address, phone number, or brokerage credentials.</li>
+          <li><strong>No Advertising or Cross-Site Trackers:</strong> Zero ad pixels, zero retargeting scripts, and zero third-party behavioral analytics.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section highlight">
+        <h2><span class="sec-num">02</span> Google Drive BYOS &amp; Google API Limited Use Policy</h2>
+        <p>Optional Bring-Your-Own-Storage (BYOS) sync lets you back up your workspace directly to your own Google Drive. Google Identity Services is <strong>lazy-loaded</strong> only when you explicitly click Connect — zero requests are sent to Google while disconnected.</p>
+        <ul class="doc-list">
+          <li><strong>Least-Privilege Scope Only:</strong> We request strictly <code>https://www.googleapis.com/auth/drive.file</code> (a non-sensitive scope) with <code>include_granted_scopes: false</code>.</li>
+          <li><strong>Exact Folder Boundary:</strong> The app accesses <strong>only</strong> the <code>WeAreAllTraders/</code> folder and the three plain JSON files it creates (<code>scene.wat.json</code>, <code>indicators.wat.json</code>, <code>workspace.wat.json</code>). It cannot read, list, modify, or delete any other files in your Google Drive.</li>
+          <li><strong>Direct Browser-to-Google Transfer:</strong> Your OAuth access token and JSON files travel strictly between your browser and Google's APIs. They never pass through or get stored on any We Are All Traders server.</li>
+          <li><strong>No Sale, Ads, or AI Training:</strong> We never sell Google user data, never use it for advertising, and never use it to train generalized AI or machine learning models.</li>
+          <li><strong>Instant Revocation:</strong> You can disconnect at any time inside the app (which revokes the active token) or remove access via your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a>.</li>
+        </ul>
+        <div class="callout">
+          <strong>Google API Services User Data Policy Compliance:</strong> We Are All Traders' use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">03</span> Local Browser Storage &amp; BYOK AI Keys</h2>
+        <p>All study artifacts — custom layouts, watchlists, annotations, simulated replay trades, uploaded CSVs, and optional Bring-Your-Own-Key (BYOK) AI settings — remain strictly inside your browser's local storage (<code>IndexedDB</code> and <code>localStorage</code>).</p>
+        <p>You can export your complete workspace at any time as a SHA-256 verified plain JSON bundle (<code>workspace.wat.json</code>) or clear all browser data locally with one click.</p>
+      </section>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">04</span> Cookieless Aggregate Web Analytics</h2>
+        <p>To measure basic site health and page loads, we use <strong>Cloudflare Web Analytics</strong>. It operates without cookies, without local storage tracking, and without cross-site fingerprinting. Only aggregated, anonymous metrics (page views, country-level traffic, and load performance) are reported.</p>
+      </section>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">05</span> Open-Source Transparency &amp; Contact</h2>
+        <p>Our source code is published under the <strong>MIT License</strong> at <a href="https://github.com/binggulife-cloud/wearealltraders" target="_blank" rel="noopener noreferrer">github.com/binggulife-cloud/wearealltraders</a>. Every security claim on this page can be independently verified by inspecting the source code and checking the Network tab in your browser's DevTools.</p>
+        <p>For privacy questions, data-policy inquiries, or security reports, please open an issue or private advisory via <a href="https://github.com/binggulife-cloud/wearealltraders/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
+      </section>
+    </article>
+
+    <!-- ==================== KOREAN ==================== -->
+    <article data-lang="ko" hidden>
+      <p class="eyebrow">개인정보처리방침 &amp; 데이터 주권 선언 · 시행일 2026년 12월</p>
+      <h1>당신의 차트와 기록은 우리 서버가 아닌 당신의 것입니다.</h1>
+      <p class="lead">We Are All Traders(<code>wearealltraders.org</code>)는 가입과 중앙 서버 DB가 없는 정적·로컬퍼스트 오픈소스 차트 연구 스튜디오입니다. 우리는 사용자의 매매 기록, 메모, API 키를 절대 수집하지 않습니다.</p>
+
+      <div class="meta-bar">
+        <span class="pill ok">회원가입: <b>0</b></span>
+        <span class="pill ok">서버 DB: <b>0</b></span>
+        <span class="pill ok">쿠키: <b>0</b></span>
+        <span class="pill ok">광고 추적: <b>0</b></span>
+        <span class="pill">GOOGLE 권한: <b>drive.file 단독</b></span>
+      </div>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">01</span> 무로그인 · 무서버 DB · 무쿠키 원칙</h2>
+        <p>We Are All Traders는 Cloudflare Pages 위에서 순수 정적 파일로 동작합니다. 회원가입, 세션 쿠키, 사용자 데이터를 저장하는 백엔드 서버가 존재하지 않습니다.</p>
+        <ul class="doc-list">
+          <li><strong>개인정보 비수집:</strong> 이름, 이메일, 전화번호, 증권사 계좌 비밀번호를 요구하거나 저장하지 않습니다.</li>
+          <li><strong>광고·행동 추적 0:</strong> 광고 픽셀, 리타겟팅 스크립트, 제3자 행동 분석 도구를 일절 포함하지 않습니다.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section highlight">
+        <h2><span class="sec-num">02</span> Google Drive BYOS 및 Google API 제한적 사용 준수</h2>
+        <p>선택적 Google Drive 동기화(BYOS)를 사용하면 사용자의 작업물을 본인 Google Drive에 직접 백업할 수 있습니다. Google 인증 모듈은 사용자가 직접 <strong>연결</strong>을 누를 때만 지연 로드(Lazy-load)되며, 비연결 상태에서는 Google로 전송되는 요청이 0건입니다.</p>
+        <ul class="doc-list">
+          <li><strong>최소 권한 스코프 단독 사용:</strong> 비민감 스코프인 <code>https://www.googleapis.com/auth/drive.file</code> 1개만 요청합니다(<code>include_granted_scopes: false</code>).</li>
+          <li><strong>접근 폴더 엄격 제한:</strong> 앱이 직접 생성한 <code>WeAreAllTraders/</code> 폴더와 그 안의 평문 JSON 파일 3개(<code>scene.wat.json</code>, <code>indicators.wat.json</code>, <code>workspace.wat.json</code>)만 읽고 씁니다. 사용자의 다른 Google Drive 파일에는 일절 접근할 수 없습니다.</li>
+          <li><strong>브라우저 ↔ Google 직접 통신:</strong> OAuth 토큰과 백업 파일은 사용자의 브라우저와 Google API 사이에서만 오가며, We Are All Traders 서버를 경유하거나 저장되지 않습니다.</li>
+          <li><strong>판매·광고·AI 학습 금지:</strong> Google 사용자 데이터를 판매하거나 광고에 활용하거나 범용 AI/ML 모델 학습에 사용하지 않습니다.</li>
+          <li><strong>즉시 연결 해제:</strong> 앱 내 연결 해제 버튼(토큰 즉시 폐기) 또는 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 계정 권한 관리</a>에서 언제든 권한을 회수할 수 있습니다.</li>
+        </ul>
+        <div class="callout">
+          <strong>Google API 서비스 사용자 데이터 정책 준수:</strong> We Are All Traders의 Google API로부터 수신한 정보의 사용 및 타 앱으로의 전송은 제한적 사용(Limited Use) 요건을 포함한 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API 서비스 사용자 데이터 정책</a>을 준수합니다.
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">03</span> 로컬 브라우저 저장소 및 BYOK AI 키</h2>
+        <p>차트 레이아웃, 관심종목, 주석, 가상 체결, 업로드한 CSV, 그리고 선택적으로 입력한 개인 AI 키(BYOK)는 모두 사용자의 브라우저 로컬 저장소(<code>IndexedDB</code> 및 <code>localStorage</code>)에만 보관됩니다.</p>
+        <p>언제든 SHA-256 무결성이 검증된 평문 JSON 파일(<code>workspace.wat.json</code>)로 내보내거나 브라우저에서 즉시 삭제할 수 있습니다.</p>
+      </section>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">04</span> 무쿠키 집계형 방문 통계</h2>
+        <p>서비스 안정성과 페이지 로딩 성능 확인을 위해 <strong>Cloudflare Web Analytics</strong>만 사용합니다. 쿠키·로컬스토리지 추적·핑거프린팅 없이 익명 집계 지표(페이지뷰·성능 수치)만 확인합니다.</p>
+      </section>
+
+      <section class="doc-section">
+        <h2><span class="sec-num">05</span> 오픈소스 검증 및 문의 채널</h2>
+        <p>전체 소스 코드는 <strong>MIT 라이선스</strong>로 <a href="https://github.com/binggulife-cloud/wearealltraders" target="_blank" rel="noopener noreferrer">github.com/binggulife-cloud/wearealltraders</a>에 공개됩니다. 누구나 브라우저 개발자 도구(Network 탭)와 소스 코드로 외부 전송 0건을 직접 검증할 수 있습니다.</p>
+        <p>개인정보·정책 문의 및 보안 제보는 <a href="https://github.com/binggulife-cloud/wearealltraders/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>를 이용해 주세요.</p>
+      </section>
+    </article>
+
+    <footer class="doc-foot">
+      <span>WE ARE ALL TRADERS · MIT OPEN SOURCE · EDUCATIONAL USE ONLY</span>
+      <div class="foot-links">
+        <a href="../index.html">Home</a>
+        <a href="../historicalcharts/index.html">Historical Charts</a>
+        <a href="../donate/index.html">Open Ledger</a>
+        <a href="https://github.com/binggulife-cloud/wearealltraders" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="page.js" defer></script>
+</body>
+</html>
