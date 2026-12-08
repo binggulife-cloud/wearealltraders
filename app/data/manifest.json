@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "releaseId": "synthetic-v1",
+  "charts": [
+    "SYN-001",
+    "SYN-002",
+    "SYN-003"
+  ],
+  "files": [
+    {
+      "path": "charts/SYN-001.json",
+      "sha256": "2a438e327540f6e1f846e67822a8cf6fdcd1f93c5c7f5afb39ed9a136dde3bc1",
+      "bytes": 163019,
+      "rows": 1140,
+      "format": "json",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-001-daily.csv",
+      "sha256": "acd9c6aa597ec70455cc9e12c4c05f47e469e797e8328f45254dca6e19ab9525",
+      "bytes": 70056,
+      "rows": 950,
+      "format": "csv",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-001-weekly.csv",
+      "sha256": "5a7e85abf75cf75126e816aa4cc2881eebd944787c1dd84eca01081f85cf620b",
+      "bytes": 14021,
+      "rows": 190,
+      "format": "csv",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-002.json",
+      "sha256": "825fb870c2d2282c308901a21e4db7e2490f3007988de094205866c2617884fc",
+      "bytes": 162912,
+      "rows": 1140,
+      "format": "json",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-002-daily.csv",
+      "sha256": "969aa19e24fdcad4938d7e012ce533e8304c2573aa33254856ec9a383483ce08",
+      "bytes": 69960,
+      "rows": 950,
+      "format": "csv",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-002-weekly.csv",
+      "sha256": "ed2e080c2062ae1570312663c8def74ca8710cc8b0fdc63a5196151fecc0800d",
+      "bytes": 14000,
+      "rows": 190,
+      "format": "csv",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-003.json",
+      "sha256": "16b4ad64b08181a391fee0a7f6532e45e9b72738673fba4108a04671469ab217",
+      "bytes": 150268,
+      "rows": 1050,
+      "format": "json",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-003-daily.csv",
+      "sha256": "bf90b97a2f9023df5de39eb158e05bc6983ce52aeed943a17e8de2138b9a9f4e",
+      "bytes": 64448,
+      "rows": 875,
+      "format": "csv",
+      "rightsId": "WAT-SYNTHETIC-1"
+    },
+    {
+      "path": "charts/SYN-003-weekly.csv",
+      "sha256": "cf1131e0cc8caf22d1b87259db9e0e40254b4e940ac65c1805c76b6021ab8129",
+      "bytes": 12905,
+      "rows": 175,
+      "format": "csv",
+      "rightsId": "WAT-SYNTHETIC-1"
+    }
+  ],
+  "sources": [
+    {
+      "id": "synthetic-v1",
+      "rightsId": "WAT-SYNTHETIC-1",
+      "license": "CC0-1.0",
+      "provenance": "Independently generated from mathematical curves and seeded noise",
+      "benchmark": "Synthetic S&P 500 proxy",
+      "methodologyVersion": 1
+    }
+  ]
+}

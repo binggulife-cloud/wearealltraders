@@ -1,0 +1,26 @@
+# Internal workspace folders (local only — never published to public repo)
+prototypes/
+ops/
+design/
+docs/product-lead-ledger.md
+
+# Private chart packs & local backups (never commit private 100-chart packs)
+*.wat-pack.json
+*.wat.json
+!app/data/**/*.json
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key
+
+# OS / Editor / Build caches
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+venv/
+tmp/

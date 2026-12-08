@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en" data-wat-theme="pirate-night" data-mode="ink" data-font="grotesk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#090B0E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="We Are All Traders · Zero-login historical chart workbench. Everything below the header is one plain scene.wat.json, synced to your own Google Drive.">
+  <title>Historical Charts · We Are All Traders</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../css/app.css?v=8">
+  <script defer src="../data/catalog.js?v=8"></script>
+  <script defer src="../js/uploader.js?v=8"></script>
+  <script defer src="../js/i18n.js?v=8"></script>
+  <script defer src="../js/layout.js?v=8"></script>
+  <script defer src="../js/storage.js?v=8"></script>
+  <script defer src="../js/indicator-frame.js?v=8"></script>
+  <script defer src="../js/indicator-sandbox.js?v=8"></script>
+  <script defer src="../js/chart.js?v=8"></script>
+  <script defer src="../js/exporter.js?v=8"></script>
+  <script defer src="../js/replay.js?v=8"></script>
+  <script defer src="../js/modules.js?v=8"></script>
+  <script defer src="../js/customizer.js?v=8"></script>
+  <script defer src="../js/ai-connect.js?v=8"></script>
+  <script defer src="../js/chat.js?v=8"></script>
+  <script defer src="../js/drive-sync.js?v=8"></script>
+  <script defer src="../js/agent-bridge.js?v=8"></script>
+  <script defer src="../js/app.js?v=8"></script>
+  <script defer src="../js/mcp-bridge.js?v=8"></script>
+</head>
+<body data-layer="0" data-bench="0" data-preset="zen" data-chat="closed">
+
+<!-- Ultra-minimal global header + one-line chat bar at the bottom.
+     Everything between them is scene.wat.json. -->
+<header class="top" id="top">
+  <a class="brand" href="../index.html" title="We Are All Traders Home" data-i18n-title-ko="We Are All Traders 홈" aria-label="We Are All Traders Home">
+    <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <g transform="rotate(45 12 12)"><path class="bm-ink" d="M12 1.5v21"/><rect class="bm-ink bm-body" x="9" y="6" width="6" height="12"/></g>
+      <g transform="rotate(-45 12 12)"><path class="bm-accent" d="M12 1.5v21"/><rect class="bm-accent bm-fill" x="9" y="6" width="6" height="12"/></g>
+    </svg>
+    <span class="brand-word">we are all traders<i>.org</i></span>
+  </a>
+  <span class="top-rule" aria-hidden="true"></span>
+
+  <button class="sym" id="sym" type="button" aria-haspopup="listbox" aria-expanded="false" title="Select chart · Import CSV / JSON / Chart Pack · Export" data-i18n-title-ko="차트 선택 · 내 CSV / JSON / 차트 팩 불러오기 · 데이터 내려받기">
+    <b>SYN-001</b><span>Cup &amp; Handle Breakout</span><i aria-hidden="true">▾</i>
+  </button>
+  <div class="seg tf" id="tf" role="group" aria-label="Timeframe" data-i18n-aria-ko="봉 주기">
+    <button type="button" id="tfWeekly" data-tf="weekly" aria-pressed="true" aria-keyshortcuts="W" title="Weekly  W" data-i18n-title-ko="주봉  W">W</button>
+    <button type="button" id="tfDaily" data-tf="daily" aria-pressed="false" aria-keyshortcuts="D" title="Daily  D" data-i18n-title-ko="일봉  D">D</button>
+  </div>
+  <button class="top-btn" id="btnReplayToggle" type="button" aria-pressed="false" aria-keyshortcuts="R" title="Bar-by-bar replay (R)" data-i18n-title-ko="미래 봉을 가리고 한 봉씩 열기 (R)">
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3.5v13M8 5.5l8 4.5-8 4.5z"/></svg>
+    <span data-i18n-ko="리플레이">Replay</span>
+  </button>
+  <button class="top-btn" id="btnBlind60" type="button" aria-pressed="false" title="60s Blind Drill — hide ticker &amp; date and seal your call" data-i18n-title-ko="종목명과 날짜를 가리고 60초 안에 진입 · 관망 · 손절 판단을 봉인">
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="11" r="6"/><path d="M10 7.5V11l2.2 1.6M8 2.5h4"/></svg>
+    <span data-i18n-ko="블라인드">Blind</span>
+  </button>
+
+  <span class="top-fill"></span>
+
+  <button class="top-btn" id="btnChat" type="button" aria-pressed="false" aria-controls="chat" data-linked="false" data-unread="0" title="AI Chat &amp; 3-Tier AI Connect (Local · BYOK · Web AI · MCP)" data-i18n-title-ko="AI 대화 &amp; 3단 AI 연결 (로컬 · 내 API 키 · 웹 AI · MCP)">
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 4.5h13v8.5H9.5L6 16v-3H3.5z"/><path d="M6.5 8h7M6.5 10.5h4.5"/></svg>
+    <span>AI</span><i class="dot" aria-hidden="true"></i>
+  </button>
+  <button class="top-btn" id="btnDriveOpen" type="button" data-linked="false" aria-haspopup="dialog" aria-controls="driveDialog" title="Sync plain JSON to your Google Drive or local folder" data-i18n-title-ko="기록을 내 Google Drive 또는 로컬 폴더에 평문 JSON으로">
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 15.5h8.2a3.3 3.3 0 0 0 .6-6.5A4.6 4.6 0 0 0 6 8.2a3.7 3.7 0 0 0 0 7.3z"/></svg>
+    <span id="driveStatusLabel" data-i18n-ko="Drive">Drive</span><i class="dot" aria-hidden="true"></i>
+  </button>
+  <button class="layer lock-btn" id="layer" type="button" role="switch" aria-checked="false" aria-keyshortcuts="E" title="Unlock layout to drag &amp; drop modules (E)" data-i18n-title-ko="레이아웃 잠금 해제 · 모듈 드래그 앤 드롭 (E)">
+    <span class="lock-ico" id="lockIcon" aria-hidden="true">🔒</span>
+    <span class="layer-t" id="lockLabel" data-i18n-ko="잠금">Locked</span>
+  </button>
+  <button class="top-btn lang-btn" id="btnLangToggle" type="button" aria-pressed="false" aria-keyshortcuts="L" title="Switch language (EN / KO)  L">EN</button>
+</header>
+
+<main class="shell" id="shell" data-side="right">
+  <div class="stage" id="stage">
+    <!-- Slim unlock toolbar: visible only when layout is unlocked (data-layer="1") -->
+    <div class="unlock-bar" id="unlockBar" role="toolbar" aria-label="Layout editor" data-i18n-aria-ko="레이아웃 편집 바" hidden>
+      <span class="ub-badge">
+        <span aria-hidden="true">🔓</span>
+        <strong data-i18n-ko="잠금 해제">Unlocked</strong>
+        <em data-i18n-ko="⋮⋮ 핸들을 끌어 모듈 재배치">Drag ⋮⋮ to rearrange</em>
+      </span>
+      <span class="ub-sep" aria-hidden="true"></span>
+      <div class="ub-presets" id="ubPresets" role="group" aria-label="Presets">
+        <button class="ub-btn" type="button" data-ub-preset="zen" data-i18n-ko="젠">Zen</button>
+        <button class="ub-btn" type="button" data-ub-preset="plate" data-i18n-ko="도판">Plate</button>
+        <button class="ub-btn" type="button" data-ub-preset="terminal" data-i18n-ko="터미널">Terminal</button>
+        <button class="ub-btn" type="button" data-ub-preset="studio" data-i18n-ko="스튜디오">Studio</button>
+      </div>
+      <span class="ub-sep" aria-hidden="true"></span>
+      <div class="ub-add-wrap">
+        <button class="ub-btn ub-add" id="btnUnlockAddMod" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-ko="+ 모듈 추가">+ Add Module ▾</button>
+        <div class="ub-popover" id="unlockModMenu" role="menu" hidden></div>
+      </div>
+      <button class="ub-btn" id="btnUnlockBench" type="button" aria-pressed="false" data-i18n-ko="워크벤치">Workbench</button>
+      <span class="ub-fill"></span>
+      <button class="ub-btn ub-lock" id="btnUnlockLock" type="button" data-i18n-ko="🔒 잠그기">🔒 Lock</button>
+    </div>
+  </div>
+
+  <!-- Collapsible AI chat panel: answers arrive as bubbles with inline buttons & sliders. -->
+  <aside class="chat" id="chat" aria-label="AI Chat Panel" data-i18n-aria-ko="대화 패널" inert>
+    <header class="chat-h">
+      <b data-i18n-ko="AI 대화">AI Chat</b>
+      <span id="chatSubStatus">Local rules · 0 model calls · 0 logs</span>
+      <button class="chat-ai-btn" id="btnAiConnectChat" type="button" data-linked="false" aria-haspopup="dialog" aria-controls="aiConnectDialog" title="3-Tier AI Connect — Local · BYOK · Web AI · wat-mcp" data-i18n-title-ko="3단 AI 연결 — 로컬 즉시 · 내 API 키(BYOK) · 웹 AI · wat-mcp"><span>AI Connect</span><i class="dot" aria-hidden="true"></i></button>
+      <button class="icon-btn" id="btnChatHelp" type="button" title="Examples" data-i18n-title-ko="해 볼 수 있는 말" aria-label="Examples">?</button>
+      <button class="icon-btn" id="btnChatClose" type="button" title="Close chat" data-i18n-title-ko="대화 접기" aria-label="Close chat"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </header>
+    <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="Chat history"></div>
+    <form class="chat-form" id="chatForm2" autocomplete="off">
+      <span class="prompt" aria-hidden="true">wat&gt;</span>
+      <input id="chatInput2" type="text" spellcheck="false" autocomplete="off" placeholder='Follow up — e.g. "larger volume"' data-i18n-ph-ko='이어서 말하기 — 예: "거래량 크게"' aria-label="Chat input">
+      <button class="chat-send" type="submit" aria-label="Send" title="Send (Enter)">↵</button>
+    </form>
+  </aside>
+</main>
+
+<!-- One-line chat bar: always there. A sentence or a chip, and the chart changes. -->
+<footer class="chatbar" id="chatbar" aria-label="Command bar">
+  <form class="chatbar-form" id="chatForm" autocomplete="off">
+    <span class="prompt" aria-hidden="true">wat&gt;</span>
+    <input id="chatInput" type="text" spellcheck="false" autocomplete="off" aria-label="Ask or hack the chart" aria-keyshortcuts="Meta+K Control+K"
+      placeholder='Ask or hack the chart — e.g. "candles", "paper plate", "larger volume", "20 50 ma", "shorts card" (⌘K)'
+      data-i18n-ph-ko='차트에 말 걸기 — 예: "캔들로", "종이 도판", "거래량 크게", "20 50 이평", "쇼츠 카드" (⌘K)'>
+  </form>
+  <button class="ai-chip" id="btnAiConnectBar" type="button" data-linked="false" aria-haspopup="dialog" aria-controls="aiConnectDialog" title="3-Tier AI Connect (Local · BYOK · Web AI · wat-mcp)" data-i18n-title-ko="3단 AI 연결 설정 (로컬 즉시 · 내 API 키 · 웹 AI · wat-mcp)">
+    <i class="dot" aria-hidden="true"></i><span>AI · Local</span>
+  </button>
+  <div class="chatbar-chips" id="chatChips" role="group" aria-label="Quick actions">
+    <button class="qchip" type="button" data-say="candles" data-say-ko="캔들로" data-i18n-ko="캔들" title="Switch to candlesticks" data-i18n-title-ko="봉 스타일을 캔들로">Candles</button>
+    <button class="qchip" type="button" data-say="paper plate" data-say-ko="종이 도판" data-i18n-ko="종이 도판" title="O'Neil printed plate preset" data-i18n-title-ko="오닐 인쇄 도판으로 변신">Paper Plate</button>
+    <button class="qchip" type="button" data-say="terminal" data-say-ko="터미널" data-i18n-ko="터미널" title="Anarchist Terminal preset" data-i18n-title-ko="아나키스트 터미널로 변신">Terminal</button>
+    <button class="qchip undo" type="button" id="chipUndo" data-i18n-ko="↩ 되돌리기" title="Undo last change (⌘Z)" data-i18n-title-ko="마지막 변경 하나 되돌리기 (⌘Z)" disabled>↩ Undo</button>
+  </div>
+  <button class="chatbar-toggle" id="btnChatToggle" type="button" aria-expanded="false" aria-controls="chat" data-unread="0" title="Toggle chat panel" data-i18n-title-ko="대화 패널 펼치기 · 접기">
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 4.5h13v8.5H9.5L6 16v-3H3.5z"/></svg>
+    <span data-i18n-ko="대화">Chat</span><i class="dot" aria-hidden="true"></i>
+  </button>
+</footer>
+
+<!-- The chart module. The layout tree picks it up and places it; it is never rebuilt. -->
+<div id="parts" hidden>
+  <div class="chart-mod" id="modChart" data-frame="none">
+    <div class="plate-head" id="plateHead"></div>
+    <div class="chart-wrap">
+      <div class="chart-frame" id="chartFrame">
+        <canvas id="chartCanvas" class="chart-canvas" data-tool="cursor" tabindex="0" aria-label="Price chart"></canvas>
+        <div class="chart-legend" id="chartLegend"></div>
+
+        <div id="placeBanner" class="float-strip place-banner" hidden>
+          <span id="placeBannerText"></span>
+          <button id="btnCancelPlace" class="rb-btn ghost" type="button" data-i18n-ko="취소 Esc">Cancel Esc</button>
+        </div>
+
+        <!-- Today's Blind (60s): only while a session is running -->
+        <div id="blind60Hud" class="float-strip blind-hud" role="region" aria-label="60s Blind Drill" hidden>
+          <span class="rb-tag">BLIND 60</span>
+          <strong id="blind60Timer" class="blind-timer">60s</strong>
+          <span id="blind60Prompt" class="blind-desc" data-i18n-ko="종목명과 날짜를 가렸어요. 지금 자리에서 판단을 봉인하세요.">Ticker &amp; date hidden. Seal your decision right here.</span>
+          <button id="btnSealEntry" class="rb-btn buy" type="button" data-i18n-ko="▲ 진입 봉인">▲ Seal Entry</button>
+          <button id="btnSealWait" class="rb-btn" type="button" data-i18n-ko="관망 봉인">Seal Wait</button>
+          <button id="btnSealStop" class="rb-btn sell" type="button" data-i18n-ko="손절 · 회피 봉인">Seal Stop / Pass</button>
+          <button id="btnBlind60Reveal" class="rb-btn" type="button" data-i18n-ko="정답 공개 · 채점" hidden>Reveal &amp; Grade</button>
+          <button id="btnBlind60Exit" class="rb-btn ghost" type="button" data-i18n-ko="종료">Exit</button>
+        </div>
+
+        <!-- 60-second tour: only while the tour is running -->
+        <div id="tourBanner" class="float-strip tour-banner" role="status" hidden>
+          <span id="tourStepBadge" class="rb-tag">Tour 1/3</span>
+          <span id="tourMessage" class="blind-desc" data-i18n-ko="AI 마개조 프리셋을 적용해 볼게요.">Applying a preset transformation…</span>
+          <button id="btnTourNext" class="rb-btn" type="button" data-i18n-ko="다음 단계 →">Next →</button>
+          <button id="btnTourRevert" class="rb-btn" type="button" data-i18n-ko="원래대로 되돌리기">Revert</button>
+          <button id="btnTourClose" class="rb-btn ghost" type="button" data-i18n-ko="닫기">Close</button>
+        </div>
+      </div>
+
+      <!-- Replay transport and paper trades: only while replay is on -->
+      <div id="replayBar" class="replay-bar" role="group" aria-label="Replay controls" hidden>
+        <span class="rb-tag">REPLAY</span>
+        <button id="btnStepBack" class="rb-btn" type="button" title="Previous bar (←)" data-i18n-title-ko="이전 봉 (←)" aria-label="Previous bar">◀</button>
+        <button id="btnPlayPause" class="rb-btn play" type="button" title="Play / Pause (Space)" data-i18n-title-ko="재생 / 정지 (Space)" aria-label="Play / Pause">▶</button>
+        <button id="btnStepFwd" class="rb-btn" type="button" title="Next bar (→)" data-i18n-title-ko="다음 봉 (→)" aria-label="Next bar">▶|</button>
+        <select id="replaySpeed" class="rb-select" aria-label="Replay speed" title="Replay speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+        <input type="range" id="replayScrubber" class="rb-range" min="10" max="189" value="120" aria-label="Replay position">
+        <span id="scrubberBarInfo" class="rb-info">—</span>
+        <span class="rb-sep" aria-hidden="true"></span>
+        <button id="btnBuy" class="rb-btn buy" type="button" title="Paper buy (B)" data-i18n-title-ko="가상 매수 (B)"><span data-i18n-ko="▲ 매수">▲ Buy</span> <kbd>B</kbd></button>
+        <button id="btnSell" class="rb-btn sell" type="button" title="Trim 50% (V)" data-i18n-title-ko="가상 분할매도 50% (V)">▼ 50% <kbd>V</kbd></button>
+        <button id="btnCloseAll" class="rb-btn" type="button" title="Close all (X)" data-i18n-title-ko="전량 청산 · 손절 (X)"><span data-i18n-ko="■ 청산">■ Close</span> <kbd>X</kbd></button>
+        <span class="rb-hud" id="tradeHud"><b id="hudQty">0 sh</b><i>@</i><b id="hudAvg">—</b><b id="hudPnl">0.0%</b></span>
+        <span class="rb-sep" aria-hidden="true"></span>
+        <button id="btnBlind" class="rb-btn" type="button" aria-pressed="false" title="Hide ticker &amp; date (H)" data-i18n-title-ko="종목명 · 날짜 가리기 (H)"><span data-i18n-ko="블라인드">Blind</span> <kbd>H</kbd></button>
+        <button id="btnReveal" class="rb-btn ghost" type="button" title="Reveal future bars &amp; answer plate" data-i18n-title-ko="미래 봉과 정답 도판 공개" data-i18n-ko="전부 펼치기">Reveal All</button>
+      </div>
+    </div>
+    <div class="plate-foot" id="plateFoot"></div>
+  </div>
+</div>
+
+<!-- MODAL: 3-tier AI Connect (Local · BYOK · Web AI Handoff · wat-mcp) -->
+<dialog id="aiConnectDialog" class="wat-dialog wide" aria-labelledby="aiConnectTitle">
+  <header class="dlg-h">
+    <div>
+      <div class="kicker">3-TIER AI CONNECT · ZERO SERVER</div>
+      <h2 id="aiConnectTitle" data-i18n-ko="AI 연결 — 로컬 즉시 · 내 API 키 · 웹 AI · MCP">AI Connect — Local · BYOK · Web AI · MCP</h2>
+      <p data-i18n-ko="기본은 0ms 로컬 규칙 엔진(외부 요청 0건)입니다. 원하면 내 API 키를 브라우저에서 직접 연결하거나, 키 없이도 ChatGPT · Gemini · Claude · Grok으로 한 번에 넘길 수 있어요.">Default is our 0ms local rule engine (0 external requests). Optionally connect your own API key directly from the browser, hand off to ChatGPT / Gemini / Claude / Grok with zero setup, or pair local wat-mcp.</p>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog="aiConnectDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </header>
+  <div class="dialog-tabs" role="tablist">
+    <button class="tab-btn active" type="button" data-ai-tab="connect" role="tab" aria-selected="true" data-i18n-ko="1·2. 로컬 / 내 API 키 (BYOK)">1–2. Local / BYOK</button>
+    <button class="tab-btn" type="button" data-ai-tab="handoff" role="tab" aria-selected="false" data-i18n-ko="3. 0설정 웹 AI 핸드오프">3. Web AI Handoff</button>
+    <button class="tab-btn" type="button" data-ai-tab="mcp" role="tab" aria-selected="false" data-i18n-ko="4. wat-mcp 로컬 에이전트">4. wat-mcp Agent</button>
+  </div>
+
+  <section id="aiPaneConnect" class="dlg-body ai-pane">
+    <div class="ai-mode-bar" role="group" aria-label="AI execution mode">
+      <button id="aiModeLocal" class="ai-mode-btn" type="button" aria-pressed="true">
+        <strong data-i18n-ko="모드 1 · 로컬 즉시 (기본)">Mode 1 · Local Instant (Default)</strong>
+        <span data-i18n-ko="0ms · 무료 · 71+ 자연어 파서 · 외부 요청 0건">0ms · Free · 71+ natural language rules · 0 external requests</span>
+      </button>
+      <button id="aiModeByok" class="ai-mode-btn" type="button" aria-pressed="false">
+        <strong data-i18n-ko="모드 2 · 내 API 키 브라우저 직결 (BYOK)">Mode 2 · Direct Browser BYOK</strong>
+        <span data-i18n-ko="로컬 파서가 못 읽는 문장만 선택한 AI로 직접 호출">Calls your chosen AI directly only when local rules don't match</span>
+      </button>
+    </div>
+
+    <form id="aiByokForm" class="ai-byok-form" autocomplete="off">
+      <div id="aiByokFields" class="ai-byok-fields is-inactive">
+        <div class="form-grid-2">
+          <label class="fld"><span data-i18n-ko="프로바이더 (6종)">Provider (6)</span>
+            <select id="aiProvider">
+              <option value="gemini">Google Gemini (Recommended · Free AI Studio key)</option>
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="anthropic">Anthropic (Claude · Direct browser)</option>
+              <option value="xai">xAI (Grok)</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="ollama">Local Ollama (localhost:11434 · No key needed)</option>
+            </select>
+          </label>
+          <label class="fld"><span data-i18n-ko="모델명 (수정 가능)">Model (editable)</span>
+            <input id="aiModel" type="text" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" spellcheck="false">
+          </label>
+        </div>
+
+        <label class="fld" id="aiSecretField">
+          <span class="ai-label-row">
+            <span data-i18n-ko="API 키 (브라우저 직결 전용 · 우리 서버 미경유)">API Key (direct browser call only · never touches our server)</span>
+            <a id="aiProviderGuide" class="ai-guide-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get free AI Studio key in 30s ↗</a>
+          </span>
+          <input id="aiSecretInput" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste your API key for direct browser calls" data-i18n-ph-ko="브라우저에서 직접 호출할 키를 붙여 넣으세요">
+        </label>
+
+        <p id="aiProviderNote" class="fine">Calls Google AI Studio directly from your browser using a free key.</p>
+
+        <label class="chk">
+          <input id="chkAiRemember" type="checkbox">
+          <span data-i18n-ko="이 브라우저에 기억하기 (localStorage · wat_byok_v1 · 미체크 시 탭을 닫으면 자동 파기)">Remember in this browser (<code>localStorage · wat_byok_v1</code> — unchecked clears on tab close)</span>
+        </label>
+
+        <div class="btn-row">
+          <button id="btnAiSaveByok" class="btn solid" type="submit" data-i18n-ko="직결 활성화">Enable Direct Call</button>
+          <button id="btnAiClearKey" class="btn" type="button" data-i18n-ko="키 지우기 · 로컬로 복귀">Clear Key · Back to Local</button>
+        </div>
+      </div>
+    </form>
+
+    <p id="aiConnectStatus" class="status-line" role="status">Mode 1 · Local instant engine active (0ms · Free · 0 external AI requests)</p>
+    <p class="fine callout" data-i18n-ko="보안 원칙: API 키는 기본 세션 메모리에만 머물며, .wat.json 백업 및 Google Drive 동기화 파일에는 절대 포함되지 않습니다. 키가 비어 있거나 로컬 모드일 때는 외부 AI 도메인으로 요청을 한 건도 보내지 않아요."><strong>Security guarantee:</strong> API keys live in session memory by default and are never exported into <code>.wat.json</code> backups or Google Drive sync files. Zero external requests are sent in Local mode.</p>
+  </section>
+
+  <section id="aiPaneHandoff" class="dlg-body ai-pane hidden">
+    <p class="fine" data-i18n-ko="API 키도, 로컬 설치도 필요 없어요. 원하는 요청을 적고 쓰는 웹 AI 버튼을 누르면 현재 차트 요약 · scene.wat.json · 지표 목록이 클립보드에 자동 복사되고 새 탭이 열립니다.">No API key or local install needed. Write your request and click any Web AI below — your chart summary, <code>scene.wat.json</code>, and indicators are copied to clipboard and a new tab opens.</p>
+    <label class="fld"><span data-i18n-ko="AI에게 부탁할 내용 (선택)">Prompt for AI (optional)</span>
+      <input id="aiHandoffAsk" type="text" spellcheck="false" placeholder="e.g. Highlight extended zones >15% above 20W MA in violet" data-i18n-ph-ko="예: 20주 이평선 기준 과열 구간을 찾아 보라색 주석으로 표시해 줘">
+    </label>
+    <div class="btn-row">
+      <button class="btn ai-web-btn" type="button" data-web-ai="chatgpt" data-i18n-ko="ChatGPT에서 열기 ↗">Open in ChatGPT ↗</button>
+      <button class="btn ai-web-btn" type="button" data-web-ai="gemini" data-i18n-ko="Gemini에서 열기 ↗">Open in Gemini ↗</button>
+      <button class="btn ai-web-btn" type="button" data-web-ai="claude" data-i18n-ko="Claude에서 열기 ↗">Open in Claude ↗</button>
+      <button class="btn ai-web-btn" type="button" data-web-ai="grok" data-i18n-ko="Grok에서 열기 ↗">Open in Grok ↗</button>
+    </div>
+    <div id="aiHandoffPasteWrap" class="ctl-paste">
+      <label class="fld"><span data-i18n-ko="AI 응답 Patch 붙여넣기 &amp; 적용">Paste AI Response Patch &amp; Apply</span>
+        <textarea id="aiHandoffPatch" class="code" rows="5" spellcheck="false" placeholder="Paste the JSON response ({ reply, patch, inlineActions } or scene patch) returned by the AI." data-i18n-ph-ko="웹 AI가 돌려준 JSON 응답({ reply, patch, inlineActions } 또는 scene 패치)을 그대로 붙여 넣으세요."></textarea>
+      </label>
+      <div id="aiHandoffVerdict" class="verdict" data-i18n-ko="AI가 돌려준 JSON 응답을 붙여 넣으면 사본 선검증 후 적용합니다.">Paste a JSON response to validate on a copy before applying atomically.</div>
+      <div class="btn-row">
+        <button id="btnAiHandoffApply" class="btn solid" type="button" disabled data-i18n-ko="검증된 패치 적용">Apply Validated Patch</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="aiPaneMcp" class="dlg-body ai-pane hidden">
+    <p class="fine" data-i18n-ko="내 컴퓨터에서 실행 중인 wat-mcp 로컬 에이전트와 이 탭을 127.0.0.1 WebSocket으로 직접 페어링합니다. 모든 변경은 사본 검증과 ⌘Z Undo 스택을 통과해요.">Pair this tab directly with your local <code>wat-mcp</code> agent over <code>127.0.0.1</code> WebSocket. Every change passes copy validation and the <code>⌘Z</code> Undo stack.</p>
+    <p id="aiMcpSummary" class="status-line" role="status">Not connected · Run wat-mcp in your terminal and enter the port and one-time code.</p>
+    <div class="btn-row">
+      <button id="btnAiOpenMcp" class="btn solid" type="button" data-i18n-ko="wat-mcp 페어링 창 열기">Open wat-mcp Pairing</button>
+    </div>
+  </section>
+</dialog>
+
+<!-- MODAL: local wat-mcp pairing -->
+<dialog id="mcpDialog" class="wat-dialog" aria-labelledby="mcpDialogTitle">
+  <header class="dlg-h">
+    <div>
+      <div class="kicker">LOCAL MCP · 127.0.0.1 ONLY</div>
+      <h2 id="mcpDialogTitle" data-i18n-ko="내 컴퓨터의 에이전트와 이 탭을 잇기">Pair your local agent with this tab</h2>
+      <p data-i18n-ko="직접 실행한 wat-mcp가 터미널에 찍어 준 포트와 1회 코드를 넣으세요. 연결을 누르기 전에는 이 페이지가 루프백 요청을 한 건도 만들지 않습니다.">Enter the port and one-time code printed by <code>wat-mcp</code> in your terminal. Zero loopback requests are made until you click Connect.</p>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog="mcpDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </header>
+  <form id="mcpForm" class="dlg-body" autocomplete="off">
+    <pre class="cheat">node scripts/wat_mcp_bridge.mjs --origin &lt;this page origin&gt;
+→ port=18851 code=WAT-XXXX-XXXX   (stderr, 5 min · one-time)</pre>
+    <div class="form-grid-2">
+      <label class="fld"><span data-i18n-ko="로컬 포트">Local Port</span>
+        <input id="mcpPort" type="number" min="1" max="65535" inputmode="numeric" placeholder="18851" required>
+      </label>
+      <label class="fld"><span data-i18n-ko="페어링 코드">Pairing Code</span>
+        <input id="mcpCode" type="password" placeholder="WAT-XXXX-XXXX" maxlength="13" spellcheck="false" required>
+      </label>
+    </div>
+    <div class="btn-row">
+      <button id="btnMcpConnect" class="btn solid" type="submit" data-i18n-ko="연결">Connect</button>
+      <button id="btnMcpDisconnect" class="btn" type="button" disabled data-i18n-ko="연결 끊기">Disconnect</button>
+    </div>
+    <p id="mcpStatus" class="status-line" role="status" data-i18n-ko="연결되지 않았어요.">Not connected.</p>
+    <p class="fine" data-i18n-ko="페어링하면 로컬 에이전트가 이 탭에서 get_chart_state · apply_scene_patch · add_motion_annotation · step_replay · undo_patch를 부를 수 있어요. 모든 변경은 ⌘Z 한 번으로 돌아옵니다.">Once paired, your local agent can call <code>get_chart_state</code>, <code>apply_scene_patch</code>, <code>add_motion_annotation</code>, <code>step_replay</code>, and <code>undo_patch</code>. Every change is reversible with ⌘Z.</p>
+  </form>
+</dialog>
+
+<!-- MODAL: Google Drive BYOS + local folder + .wat.json SHA-256 backup -->
+<dialog id="driveDialog" class="wat-dialog wide" aria-labelledby="driveDialogTitle">
+  <header class="dlg-h">
+    <div>
+      <div class="kicker">BRING YOUR OWN STORAGE</div>
+      <h2 id="driveDialogTitle" data-i18n-ko="기록은 당신의 Drive에. 우리는 열쇠가 없어요.">Your records live in your Drive. We hold no keys.</h2>
+      <p data-i18n-ko="계정도 서버 저장도 없습니다. 원하면 당신의 Google Drive에 폴더 하나와 평문 JSON 세 개를 둡니다. 메모장으로 열리고, 어떤 AI에도 붙여 넣을 수 있고, 연결을 끊어도 파일은 당신에게 남아요.">No accounts, no server storage. Optionally sync one folder and three plain JSON files to your Google Drive — readable in any editor, portable to any AI, and always yours.</p>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog="driveDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </header>
+  <div class="dv-main">
+    <div class="dv-left">
+      <div class="dv-tree">
+        <div class="dv-path">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 15.5h8.2a3.3 3.3 0 0 0 .6-6.5A4.6 4.6 0 0 0 6 8.2a3.7 3.7 0 0 0 0 7.3z"/></svg>
+          My Drive / <b>WeAreAllTraders/</b><i>drive.file</i>
+        </div>
+        <div class="dv-file"><span class="dv-branch">├─</span><b>scene.wat.json</b><i>scene</i><span class="dv-what"><strong>Scene tree</strong> — layout · modules · chart style · drawings &amp; annotations</span></div>
+        <div class="dv-file"><span class="dv-branch">├─</span><b>indicators.wat.json</b><i>ind</i><span class="dv-what"><strong>Script indicators</strong> — sandboxed indicator code &amp; settings</span></div>
+        <div class="dv-file"><span class="dv-branch">└─</span><b>workspace.wat.json</b><i>log</i><span class="dv-what"><strong>Workspace</strong> — paper trades · local charts · SHA-256 integrity</span></div>
+      </div>
+      <div class="dv-flow">
+        <div class="dv-node you"><b data-i18n-ko="이 브라우저">This Browser</b><i>IndexedDB · local</i></div>
+        <div class="dv-wire" id="driveWire"><span data-i18n-ko="연결 전">Not linked</span></div>
+        <div class="dv-node yours"><b id="driveTarget" data-i18n-ko="당신의 Drive">Your Drive</b><i>app-created files only</i></div>
+        <div class="dv-node ours"><b data-i18n-ko="우리 서버">Our Server</b><i>never touched · 0 logs</i></div>
+      </div>
+      <div class="sync-transfers">
+        <div class="btn-row">
+          <button id="btnDrivePush" class="btn solid" type="button" disabled data-i18n-ko="⬆ 지금 저장 (Push)">⬆ Push Now</button>
+          <button id="btnDrivePull" class="btn" type="button" disabled data-i18n-ko="⬇ 불러오기 (Pull)">⬇ Pull</button>
+          <button id="btnDriveDisconnect" class="btn" type="button" disabled data-i18n-ko="연결 해제">Disconnect</button>
+        </div>
+        <label class="chk">
+          <input id="chkDriveAuto" type="checkbox" disabled>
+          <span data-i18n-ko="자동 동기화 · 양쪽이 모두 바뀌면 덮어쓰지 않고 멈춥니다">Auto-sync · pauses on conflict instead of overwriting</span>
+        </label>
+        <p id="syncStatusMsg" class="status-line" role="status" data-i18n-ko="미연결 (외부 요청 0건)">Not connected (0 external requests)</p>
+      </div>
+    </div>
+    <div class="dv-right">
+      <div class="dialog-tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-drive-tab="google" role="tab" aria-selected="true">Google Drive</button>
+        <button class="tab-btn" type="button" data-drive-tab="folder" role="tab" aria-selected="false" data-i18n-ko="로컬 폴더">Local Folder</button>
+        <button class="tab-btn" type="button" data-drive-tab="backup" role="tab" aria-selected="false" data-i18n-ko=".wat.json 백업">.wat.json Backup</button>
+      </div>
+
+      <section id="syncPaneGoogle" class="sync-pane">
+        <p class="fine" data-i18n-ko="최소 권한 drive.file · 지연 로드. 연결 버튼을 누르기 전에는 Google 스크립트를 불러오지 않습니다. 이 앱이 만든 WeAreAllTraders/ 폴더와 세 파일만 읽고 씁니다."><strong>Least-privilege <code>drive.file</code> · lazy loaded.</strong> No Google scripts load until you click Connect. Only reads/writes the <code>WeAreAllTraders/</code> folder created by this app.</p>
+        <label class="fld"><span>Google OAuth Web Client ID</span>
+          <span class="input-action-row">
+            <input id="driveClientId" type="text" placeholder="…apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+            <button id="btnDriveSaveId" class="btn" type="button" data-i18n-ko="ID 저장">Save ID</button>
+          </span>
+        </label>
+        <div class="origin-box">
+          <div>
+            <small data-i18n-ko="승인된 JavaScript 원본 (Origin)">Authorized JavaScript Origin</small>
+            <code id="driveOriginCode">—</code>
+          </div>
+          <button id="btnDriveCopyOrigin" class="btn" type="button" data-i18n-ko="복사">Copy</button>
+        </div>
+        <details class="guide-accordion">
+          <summary data-i18n-ko="2분 만에 Web Client ID 발급하기 (4단계)">Create a Web Client ID in 2 minutes (4 steps)</summary>
+          <ol class="guide-steps">
+            <li>Create a project in <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a> and enable Google Drive API.</li>
+            <li>Configure Google Auth Platform branding &amp; audience, and add yourself as a test user.</li>
+            <li>Add the <code>drive.file</code> scope and create an OAuth Web Application client.</li>
+            <li>Add the Origin above to Authorized JavaScript Origins and paste the Client ID here.</li>
+          </ol>
+        </details>
+        <div class="btn-row">
+          <button id="btnDriveConnect" class="btn solid" type="button" data-i18n-ko="내 Google Drive 연결">Connect My Google Drive</button>
+          <a id="driveFolderLink" class="btn hidden" target="_blank" rel="noopener noreferrer" data-i18n-ko="Drive 폴더 열기 ↗">Open Drive Folder ↗</a>
+        </div>
+      </section>
+
+      <section id="syncPaneFolder" class="sync-pane hidden">
+        <p class="fine" data-i18n-ko="Chromium의 File System Access API(showDirectoryPicker)로 내 컴퓨터의 폴더나 Google Drive 데스크톱 폴더에 평문 JSON 세 개를 직접 씁니다.">Writes the three plain JSON files directly to any local or Google Drive desktop folder via Chromium's File System Access API (<code>showDirectoryPicker</code>).</p>
+        <div class="btn-row">
+          <button id="btnDrivePickFolder" class="btn solid" type="button" data-i18n-ko="동기화 폴더 선택">Choose Sync Folder</button>
+        </div>
+      </section>
+
+      <section id="syncPaneBackup" class="sync-pane hidden">
+        <p class="fine" data-i18n-ko="차트 설정, 커스텀 지표, 올린 차트, 드로잉과 모션 주석, 가상매매 기록을 SHA-256 무결성 값이 든 workspace.wat.json 한 장으로 내려받거나 되살립니다.">Export or restore your scene, custom indicators, uploaded charts, drawings, and paper trades as a single SHA-256 verified <code>workspace.wat.json</code>.</p>
+        <div class="btn-row">
+          <button id="btnExportBackup" class="btn solid" type="button" data-i18n-ko="⬇ .wat.json 백업 저장">⬇ Export .wat.json</button>
+          <label class="btn"><span data-i18n-ko="⬆ 백업 불러오기">⬆ Restore Backup</span>
+            <input id="fileRestoreBackup" type="file" accept=".json,.wat.json" hidden>
+          </label>
+          <button id="btnDriveFiles" class="btn" type="button" data-i18n-ko="세 파일 따로 받기">Download 3 Files</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- MODAL: transparent operating ledger ($0) -->
+<dialog id="ledgerDialog" class="wat-dialog" aria-labelledby="ledgerTitle">
+  <header class="dlg-h">
+    <div>
+      <div class="kicker">WAT / LEDGER</div>
+      <h2 id="ledgerTitle" data-i18n-ko="투명한 운영 장부">Transparent Operating Ledger</h2>
+      <p data-i18n-ko="로그인 없음 · 구독 없음 · 후원은 전부 공공재로.">No login · No subscriptions · Public good.</p>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog="ledgerDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </header>
+  <div class="dlg-body">
+    <div class="ledger-box">
+      <div class="ledger-row"><span data-i18n-ko="월 정적 호스팅 · 서버 비용 (MVP 기준)">Monthly static hosting &amp; server cost</span><strong class="ledger-zero">$0</strong></div>
+      <div class="ledger-row"><span data-i18n-ko="사용자 계정 DB · 서버 로그">User account DB &amp; server logs</span><strong>0</strong></div>
+      <div class="ledger-row"><span data-i18n-ko="추적 · 분석 스크립트">Tracking &amp; analytics scripts</span><strong>0</strong></div>
+      <div class="ledger-row"><span data-i18n-ko="이 페이지가 연결 전에 보내는 외부 요청">External requests before user connect</span><strong>0</strong></div>
+    </div>
+    <p class="fine" data-i18n-ko="모든 계산과 저장은 당신의 브라우저와 당신의 저장소에서만 이뤄집니다.">All computation and storage stay strictly inside your browser and your own storage.</p>
+    <p class="fine" data-i18n-ko="교육 · 연구 목적의 도구입니다. 투자 권유나 개별 투자자문을 제공하지 않습니다.">Educational &amp; research tool only. Not investment advice.</p>
+  </div>
+</dialog>
+
+<!-- MODAL: user CSV / JSON chart or private chart pack (.wat-pack.json) -->
+<dialog id="uploadDialog" class="wat-dialog" aria-labelledby="uploadTitle">
+  <header class="dlg-h">
+    <div>
+      <div class="kicker">MY CHARTS · LOCAL ONLY</div>
+      <h2 id="uploadTitle" data-i18n-ko="내 CSV / JSON / 차트 팩 불러오기">Import CSV / JSON / Chart Pack</h2>
+      <p data-i18n-ko="고른 파일은 이 브라우저(IndexedDB)에만 남습니다. 내 Drive를 연결했다면 WeAreAllTraders/workspace.wat.json에도 담기고, 그 밖의 어떤 서버로도 가지 않아요.">Files stay strictly in your browser (IndexedDB) and your own Google Drive if connected — never sent to any server.</p>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog="uploadDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </header>
+  <form id="uploadForm" class="dlg-body">
+    <label class="fld"><span data-i18n-ko="CSV · JSON · .wat-pack.json 파일 (date,o,h,l,c,v)">CSV · JSON · <code>.wat-pack.json</code> file (<code>date,o,h,l,c,v</code>)</span>
+      <input id="uploadChartFile" type="file" accept=".csv,.json,.wat-pack.json,application/json,text/csv" required>
+    </label>
+    <label class="fld"><span data-i18n-ko="표시 이름 (선택 · 단일 차트만)">Display Title (optional · single chart)</span>
+      <input id="uploadChartTitle" type="text" maxlength="100" placeholder="Leave blank to use filename" data-i18n-ph-ko="비워 두면 파일명을 씁니다">
+    </label>
+    <div class="form-grid-2">
+      <label class="fld"><span data-i18n-ko="파일 주기">Interval</span>
+        <select id="uploadChartInterval">
+          <option value="daily">Daily (auto-aggregates weekly)</option>
+          <option value="weekly">Weekly</option>
+        </select>
+      </label>
+      <label class="fld"><span data-i18n-ko="가격 기준">Price Basis</span>
+        <select id="uploadChartBasis">
+          <option value="splitAdjusted">Split-adjusted</option>
+          <option value="raw">Raw price</option>
+        </select>
+      </label>
+    </div>
+    <details class="guide-accordion">
+      <summary data-i18n-ko="프라이빗 차트 팩 형식 (.wat-pack.json)">Private Chart Pack format (<code>.wat-pack.json</code>)</summary>
+      <pre class="cheat">{ "format": "wat-pack", "version": 1, "title": "My private pack",
+  "charts": [
+    { "id": "A01", "title": "…", "symbol": "…", "interval": "daily",
+      "bars": [ { "date": "2020-01-02", "o": 1, "h": 2, "l": 1, "c": 2, "v": 1000 } ] },
+    { "title": "…", "series": { "daily": [ … ], "weekly": [ … ] } }
+  ] }</pre>
+      <p class="fine" data-i18n-ko="여러 차트를 한 파일로 묶어 한 번에 불러옵니다(최대 500개 · 64 MiB).">Bundle up to 500 charts (64 MiB) in one private pack. Loaded locally only.</p>
+    </details>
+    <p id="uploadErrorMsg" class="status-line err" role="alert"></p>
+    <div class="btn-row">
+      <button type="submit" class="btn solid" data-i18n-ko="저장하고 열기">Save &amp; Open</button>
+      <button type="button" id="btnDownloadSampleCsv" class="btn" data-i18n-ko="↓ 샘플 CSV 받기">↓ Sample CSV</button>
+      <button type="button" id="btnDownloadSamplePack" class="btn" data-i18n-ko="↓ 샘플 팩 받기">↓ Sample Pack</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL: blind 60s result and shareable PNG card -->
+<dialog id="blindResultDialog" class="wat-dialog" aria-labelledby="blindResultTitle">
+  <header class="dlg-h">
+    <div>
+      <div class="kicker">60S BLIND DRILL</div>
+      <h2 id="blindResultTitle" data-i18n-ko="판단 복기 결과">Decision Review</h2>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog="blindResultDialog" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </header>
+  <div class="dlg-body">
+    <div class="blind-score">
+      <div class="blind-score-num" id="blindResultScore">—</div>
+      <div class="blind-score-meta">
+        <strong id="blindResultVerdict"></strong>
+        <span id="blindResultDetail" class="fine"></span>
+      </div>
+    </div>
+    <p id="blindResultWarmCopy" class="fine callout"></p>
+    <div class="btn-row">
+      <button id="btnBlindSharePng" class="btn solid" type="button" data-i18n-ko="결과 카드 PNG 저장">Save Result Card PNG</button>
+      <button id="btnBlindRetry" class="btn" type="button" data-i18n-ko="↻ 다음 블라인드">↻ Next Blind</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="noscript">This chart workbench runs entirely in your browser. Enable JavaScript to open without any server.</p></noscript>
+</body>
+</html>

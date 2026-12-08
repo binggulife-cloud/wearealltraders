@@ -1,0 +1,18 @@
+{
+  "name": "We Are All Traders",
+  "short_name": "WAT",
+  "description": "로그인 없이 여는 역사 차트 작업대 — 0ms 로컬 엔진 · 내 Drive · 3단 AI 연결",
+  "start_url": "./historicalcharts/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090B0E",
+  "theme_color": "#090B0E",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

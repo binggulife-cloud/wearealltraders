@@ -1,0 +1,27 @@
+name: Verify Public Bundle & MCP Bridge
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify public bundle (zero scans, zero secrets, manifest SHA-256)
+        run: python3 scripts/verify_public_bundle.py
+      - name: Syntax check all app JS files
+        run: |
+          for f in app/js/*.js; do
+            node --check "$f"
+          done
+      - name: Run wat-mcp loopback integration test
+        run: node --test scripts/wat_mcp_bridge.test.mjs
