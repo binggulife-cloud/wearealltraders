@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="../css/app.css?v=10">
   <script defer src="../data/catalog.js?v=10"></script>
   <script defer src="../js/uploader.js?v=10"></script>
-  <script defer src="../js/i18n.js?v=10"></script>
+  <script defer src="../js/i18n.js?v=11"></script>
   <script defer src="../js/layout.js?v=10"></script>
   <script defer src="../js/storage.js?v=10"></script>
   <script defer src="../js/indicator-frame.js?v=10"></script>
@@ -503,14 +503,14 @@
     <div class="form-grid-2">
       <label class="fld"><span data-i18n-ko="파일 주기">Interval</span>
         <select id="uploadChartInterval">
-          <option value="daily">Daily (auto-aggregates weekly)</option>
-          <option value="weekly">Weekly</option>
+          <option value="daily" data-i18n-ko="일봉 (주봉 자동 집계)">Daily (auto-aggregates weekly)</option>
+          <option value="weekly" data-i18n-ko="주봉">Weekly</option>
         </select>
       </label>
       <label class="fld"><span data-i18n-ko="가격 기준">Price Basis</span>
         <select id="uploadChartBasis">
-          <option value="splitAdjusted">Split-adjusted</option>
-          <option value="raw">Raw price</option>
+          <option value="splitAdjusted" data-i18n-ko="수정주가 (분할 반영)">Split-adjusted</option>
+          <option value="raw" data-i18n-ko="원주가">Raw price</option>
         </select>
       </label>
     </div>
@@ -566,8 +566,8 @@
       <div class="open-gen-row">
         <input id="stooqTicker" type="text" value="AAPL.US" spellcheck="false" placeholder="e.g. AAPL.US, NVDA.US, 005930.KR" aria-label="Stooq ticker">
         <select id="stooqInterval" aria-label="Stooq interval">
-          <option value="d" selected>Daily (d)</option>
-          <option value="w">Weekly (w)</option>
+          <option value="d" selected data-i18n-ko="일봉 (d)">Daily (d)</option>
+          <option value="w" data-i18n-ko="주봉 (w)">Weekly (w)</option>
         </select>
         <a id="stooqDownloadLink" class="btn solid" href="https://stooq.com/q/d/l/?s=aapl.us&i=d" target="_blank" rel="noopener noreferrer" data-i18n-ko="Stooq CSV 받기 ↗">Download Stooq CSV ↗</a>
       </div>

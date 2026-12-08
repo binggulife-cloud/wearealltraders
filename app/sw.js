@@ -5,7 +5,7 @@
    ========================================================================== */
 'use strict';
 
-const CACHE_NAME = 'wat-static-v10';
+const CACHE_NAME = 'wat-static-v11';
 const PRECACHE = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ const PRECACHE = [
   './css/app.css?v=10',
   './data/catalog.js?v=10',
   './js/uploader.js?v=10',
-  './js/i18n.js?v=10',
+  './js/i18n.js?v=11',
   './js/layout.js?v=10',
   './js/storage.js?v=10',
   './js/indicator-frame.js?v=10',

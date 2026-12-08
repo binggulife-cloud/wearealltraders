@@ -11,9 +11,19 @@
 
   let current = 'en';
   try {
+    const params = global.location && global.location.search ? new URLSearchParams(global.location.search) : null;
+    const q = params && params.get('lang');
     const saved = global.localStorage && global.localStorage.getItem(LANG_KEY);
-    if (saved === 'ko' || saved === 'en') current = saved;
-  } catch (e) { /* private mode: stay on default 'en' */ }
+    if (q === 'ko' || q === 'en') {
+      current = q;
+      if (global.localStorage) global.localStorage.setItem(LANG_KEY, q);
+    } else if (saved === 'ko' || saved === 'en') {
+      current = saved;
+    } else {
+      const navLang = String((global.navigator && (global.navigator.language || (global.navigator.languages && global.navigator.languages[0]))) || '').toLowerCase();
+      if (navLang.startsWith('ko')) current = 'ko';
+    }
+  } catch (e) { /* private mode: stay on detected default */ }
 
   function t(en, ko) {
     return current === 'ko' ? (ko != null ? ko : en) : en;

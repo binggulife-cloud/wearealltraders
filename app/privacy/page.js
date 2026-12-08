@@ -28,7 +28,12 @@
       initial = q;
     } else {
       var saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'ko' || saved === 'en') initial = saved;
+      if (saved === 'ko' || saved === 'en') {
+        initial = saved;
+      } else {
+        var navLang = String((navigator.language || (navigator.languages && navigator.languages[0])) || '').toLowerCase();
+        if (navLang.indexOf('ko') === 0) initial = 'ko';
+      }
     }
   } catch (_) {}
 
