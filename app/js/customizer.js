@@ -109,12 +109,7 @@
     let layer = null;
 
     const applyTheme = (name) => {
-      const pal = store.THEME_PALETTES[name];
-      nextScene.theme = name;
-      Object.assign(nextScene.style, {
-        plotBg: pal.plotBg, barUp: pal.barUp, barDown: pal.barDown, maShortColor: pal.maShort,
-        maLongColor: pal.maLong, pivotColor: pal.pivot, rsColor: pal.rs, sp500Color: pal.sp500
-      });
+      store.paintTheme(nextScene, name);
       diffLines.push('✎ 테마 → ' + name);
     };
     const addIndicator = (ind, idx, author) => {
@@ -154,9 +149,13 @@
         });
         nextScene.preset = input.preset;
         diffLines.push('▚ 프리셋 → ' + L.PRESETS[input.preset].name);
+        // A preset asks for a mode (dark or paper), not a brand: a dark preset keeps the X skin you are wearing.
+        const want = store.THEMES[d.theme];
+        const worn = store.THEMES[nextScene.theme];
+        if (input.theme === undefined && want && worn && want.mode === worn.mode) d.theme = nextScene.theme;
       }
       if (d.theme !== undefined) {
-        if (d.theme !== 'paper-classic' && d.theme !== 'pirate-night') errors.push('theme 은 paper-classic 또는 pirate-night 만 허용돼요.');
+        if (typeof d.theme !== 'string' || !Object.hasOwn(store.THEMES, d.theme)) errors.push('theme 은 ' + store.THEME_ORDER.join(' | ') + ' 중 하나예요.');
         else if (d.theme !== nextScene.theme || input.preset !== undefined) applyTheme(d.theme);
       }
       if (d.barStyle !== undefined) {
@@ -331,7 +330,7 @@
       '',
       '## 허용 어휘',
       '- preset: zen | plate | terminal | studio (화면 전체 변신)',
-      '- theme: pirate-night | paper-classic · barStyle: ohlc | candle | hollow | line · scale: log | linear',
+      '- theme: ' + store.THEME_ORDER.join(' | ') + ' (x-lights-out · x-dim 은 X 벤치마크 스킨) · barStyle: ohlc | candle | hollow | line · scale: log | linear',
       '- style: plotBg barUp barDown maShortColor maLongColor pivotColor rsColor sp500Color (#RRGGBB), maShortPeriod maLongPeriod (정수), maShortWidth maLongWidth (0.5–6)',
       '- panels: volumeRatio 8–34, rsRatio 0–30, fundamentalsRatio 0–28',
       '- overlays: maShort maLong rs sp500 pivot volMa grid motionAnnotations (true/false)',
@@ -398,6 +397,9 @@
     'overlays.maShort': 'ma', 'overlays.maLong': 'ma', 'overlays.rs': 'rs', 'overlays.sp500': 'rs', 'overlays.volMa': 'volume',
     'ui.fund': 'fund', modules: 'module', card: 'export'
   };
+  /* up-bar colours per skin: the X skins ship green and keep a monochrome "ink" alternative */
+  const greenUp = (store, theme) => { const p = store.THEME_PALETTES[theme] || {}; return p.barInk ? p.barUp : theme === 'paper-classic' ? '#0E8A6B' : '#2FBF9B'; };
+  const inkUp = (store, theme) => { const p = store.THEME_PALETTES[theme] || {}; return p.barInk || p.barUp; };
   /* 한국어 조사: 캔들로 · 라인으로 */
   const ro = (word) => {
     const code = String(word).charCodeAt(String(word).length - 1);
@@ -481,7 +483,15 @@
         else if (/레이어\s*0|layer\s*0/i.test(c)) act('layer', '레이어 0', () => A.setLayer(0), '워크벤치를 닫았어요.');
 
         /* ── theme · type · density ── */
-        if (/다크|잉크\s*(모드|테마)|야간|dark|\bink\b/i.test(c) && !preset) put(null, 'theme', 'pirate-night', '잉크 모드', '테마를 잉크 블랙(다크)으로 바꿨어요.');
+        const en = global.WATI18n && !global.WATI18n.isKo();
+        const xSkin = /(?:\bx|엑스|트위터|twitter)\s*[-·]?\s*(?:딤|dim)|^\s*(?:딤|dim)(?:\s*(?:모드|테마|스킨|mode|theme|skin))?\s*(?:으로|로)?\s*$|(?:딤|\bdim)\s*(?:모드|테마|스킨|mode|theme|skin)|미드나잇\s*네이비|midnight\s*navy/i.test(c) ? 'x-dim'
+          : /(?:\bx|엑스)\s*[-·]?\s*(?:스킨|테마|블랙|다크|모드|skin|theme|black|dark|mode)|^\s*(?:x|엑스)\s*(?:으로|로)?\s*$|트위터|twitter|lights?\s*-?\s*out|라이츠\s*아웃|oled\s*(?:블랙|black)/i.test(c) ? 'x-lights-out' : null;
+        if (xSkin && !preset) {
+          const name = store.themeLabel(xSkin);
+          put(null, 'theme', xSkin, (en ? 'Skin · ' : '스킨 · ') + name, xSkin === 'x-dim'
+            ? (en ? 'Switched to the X Dim skin — midnight navy with X blue.' : 'X 딤 스킨으로 바꿨어요. 미드나잇 네이비 바탕에 X 블루예요.')
+            : (en ? 'Switched to the X Black (Lights Out) skin — pure OLED black with X blue.' : 'X 블랙(Lights Out) 스킨으로 바꿨어요. 순수 OLED 블랙 바탕에 X 블루예요.'));
+        } else if (/다크|잉크\s*(모드|테마|스킨|블랙)|야간|dark|\bink\b/i.test(c) && !preset) put(null, 'theme', 'pirate-night', '잉크 모드', '테마를 잉크 블랙(다크)으로 바꿨어요.');
         else if (/(^|[^이])라이트|종이|paper|\blight\b/i.test(c) && !preset) put(null, 'theme', 'paper-classic', '종이 모드', '테마를 오닐 종이(라이트)로 바꿨어요.');
         if (/모노|mono|고정\s*폭/i.test(c)) put('ui', 'font', 'mono', '모노 서체');
         else if (/세리프|serif|명조/i.test(c) && !/산세리프|sans/i.test(c)) put('ui', 'font', 'serif', '세리프 서체');
@@ -493,8 +503,8 @@
         if (/색\s*(전환|반전|뒤집|스왑)|상승.{0,6}하락.{0,4}색|swap\s*colou?rs/i.test(c)) {
           put('style', 'barUp', sc.style.barDown, '상승 · 하락 색 전환', '상승 봉과 하락 봉의 색을 서로 바꿨어요.');
           put('style', 'barDown', sc.style.barUp);
-        } else if (/초록|green|tv\s*색|트레이딩뷰\s*색/i.test(c)) { put('style', 'barUp', sc.theme === 'paper-classic' ? '#0E8A6B' : '#2FBF9B', '초록 · 빨강 봉'); }
-        else if (/오닐\s*색|잉크\s*색|흑백/i.test(c)) put('style', 'barUp', store.THEME_PALETTES[sc.theme].barUp, '오닐 잉크 봉');
+        } else if (/초록|green|tv\s*색|트레이딩뷰\s*색/i.test(c)) { put('style', 'barUp', greenUp(store, sc.theme), '초록 · 빨강 봉'); }
+        else if (/오닐\s*색|잉크\s*색|흑백/i.test(c)) put('style', 'barUp', inkUp(store, sc.theme), '오닐 잉크 봉');
         if (/액센트|포인트|강조\s*색|accent/i.test(c)) {
           const hex = c.match(/#[0-9a-f]{6}\b/i);
           const named = ACCENTS.find(([re]) => re.test(c));
@@ -849,10 +859,15 @@
       const s = store();
       const sc = s.scene;
       const pal = s.THEME_PALETTES[sc.theme];
-      const tv = sc.theme === 'paper-classic' ? '#0E8A6B' : '#2FBF9B';
+      const tv = greenUp(s, sc.theme);
+      const ko = !global.WATI18n || global.WATI18n.isKo();
+      const skinShort = { 'pirate-night': ko ? '잉크' : 'Ink', 'x-lights-out': ko ? 'X 블랙' : 'X Black', 'x-dim': ko ? 'X 딤' : 'X Dim', 'paper-classic': ko ? '종이' : 'Paper' };
+      const skinSeg = seg(sc.theme, s.THEME_ORDER.map((id) => [id, skinShort[id]]), ko ? '스킨' : 'Skin', (v) => global.WATApp.setSkin(v));
+      skinSeg.classList.add('skin-seg');
+      Array.from(skinSeg.children).forEach((b, i) => { b.title = s.themeLabel(s.THEME_ORDER[i]); b.dataset.skin = s.THEME_ORDER[i]; });
       return [
         group('바탕', null,
-          field('모드', seg(sc.theme, [['pirate-night', '잉크 블랙'], ['paper-classic', '오닐 종이']], '모드', (v) => s.setTheme(v, true))),
+          field(ko ? '스킨' : 'Skin', skinSeg),
           field('액센트', el('div.swatches',
             ACCENTS.map(([, hex, name]) => {
               const b = el('button', { type: 'button', title: name, 'aria-label': '액센트 ' + name, 'aria-pressed': String((sc.ui.accent || '').toUpperCase() === hex), onclick: () => commit('액센트 ' + name, (x) => { x.ui.accent = hex; }) });
@@ -866,7 +881,7 @@
           slider('모서리', 0, 10, 1, sc.ui.radius || 0, (v) => v + 'px', (x, v) => { x.ui.radius = v; })),
         group('봉', null,
           field('스타일', seg(sc.barStyle, [['ohlc', 'HLC'], ['candle', '캔들'], ['hollow', '할로우'], ['line', '라인']], '봉 스타일', (v, t) => commit('봉 · ' + t, (x) => { x.barStyle = v; }))),
-          field('색', seg((sc.style.barUp || '').toUpperCase() === tv ? 'tv' : 'ink', [['ink', '오닐 잉크'], ['tv', '초록 · 빨강']], '봉 색', (v) => commit('봉 색', (x) => { x.style.barUp = v === 'tv' ? tv : pal.barUp; x.style.barDown = pal.barDown; }))),
+          field('색', seg((sc.style.barUp || '').toUpperCase() === tv ? 'tv' : 'ink', [['ink', '오닐 잉크'], ['tv', '초록 · 빨강']], '봉 색', (v) => commit('봉 색', (x) => { x.style.barUp = v === 'tv' ? tv : inkUp(s, sc.theme); x.style.barDown = pal.barDown; }))),
           field('스케일', seg(sc.scale, [['log', '로그'], ['linear', '선형']], '스케일', (v, t) => commit('스케일 · ' + t, (x) => { x.scale = v; }, 'scale'))),
           field('격자', seg(sc.overlays.grid ? sc.ui.grid : 'off', [['off', '없음'], ['dots', '점'], ['lines', '선']], '격자', (v, t) => commit('격자 · ' + t, (x) => { x.overlays.grid = v !== 'off'; if (v !== 'off') x.ui.grid = v; })))),
         group('색상', '차트와 범례가 함께 바뀝니다',
@@ -1185,6 +1200,7 @@
       const png = (ratio) => () => global.WATExporter.exportPng(ratio, s.scene.card.title).then((name) => A.toast('PNG 카드를 저장했어요: ' + name)).catch((e) => A.toast('PNG 추출 실패: ' + e.message));
       const items = [
         ...Object.keys(L.PRESETS).map((id) => ({ t: L.PRESETS[id].name, d: L.PRESETS[id].ko, k: L.PRESETS[id].key, tag: '변신', run: () => Customizer.applyPreset(id) })),
+        ...s.THEME_ORDER.map((id) => ({ t: s.THEMES[id].ko + ' · ' + s.THEMES[id].en, d: id, tag: global.WATI18n && !global.WATI18n.isKo() ? 'Skin' : '스킨', run: () => A.setSkin(id) })),
         ...ai.examples.slice(1, 6).map((t) => ({ t, d: '문장 → scene 패치', tag: '문장', run: () => ai.run(t, 'cmdk') })),
         { t: 'Copy for AI', d: 'scene 과 허용 어휘를 클립보드로', tag: 'AI', run: () => A.copy(buildPromptForAI(), 'scene 과 허용 어휘를 복사했어요. 어느 AI에나 붙여 넣으세요.') },
         { t: '로컬 MCP 연결', d: 'wat-mcp 포트 · 1회 코드', tag: 'AI', run: () => A.openDialog('mcpDialog') },

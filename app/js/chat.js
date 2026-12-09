@@ -59,7 +59,7 @@
     theme() {
       const s = store();
       return [
-        row(tag(t('Theme', '테마')), [['pirate-night', t('Ink Black', '잉크 블랙')], ['paper-classic', t("O'Neil Paper", '오닐 종이')]].map(([v, lbl]) => mini(lbl, () => s.setTheme(v, true), { pressed: s.scene.theme === v }))),
+        row(tag(t('Skin', '스킨')), s.THEME_ORDER.map((v) => mini(s.themeLabel(v), () => app().setSkin(v, { toast: false }), { pressed: s.scene.theme === v }))),
         row(tag(t('Bars', '봉')), barsList().map(([v, lbl]) => mini(lbl, () => commit(t('Bar · ', '봉 · ') + lbl, (x) => { x.barStyle = v; }), { pressed: s.scene.barStyle === v })))
       ];
     },

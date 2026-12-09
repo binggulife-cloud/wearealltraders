@@ -11,7 +11,7 @@ Release: synthetic-v1. Ships three independently generated synthetic fixtures un
 - /data/charts/SYN-001-weekly.csv
 
 Under file:// open historicalcharts/index.html directly. SYN-002 and SYN-003 use the same filenames.
-Deep link: /historicalcharts/#layer=1&preset=terminal&tab=ai&chart=SYN-002&tf=daily&theme=paper (every key optional).
+Deep link: /historicalcharts/#layer=1&preset=terminal&tab=ai&chart=SYN-002&tf=daily&theme=paper (every key optional). theme accepts ink | paper | x-lights-out | x-dim (or the full scene names) and may also ride the query string: /historicalcharts/?theme=x-lights-out.
 
 ## Two layers, one document (buttons + chat hybrid)
 - Two fixed anchors frame the scene. The header: chart picker (SYN-001..003, the user's own charts and private packs, + CSV / JSON / pack), W | D, Replay (R), Blind 60s, MCP, My Drive, Chat, Layer 1 workbench (E). The bottom: a one-line chat bar (wat> input, Cmd/Ctrl+K focuses it; on an empty focused bar the same key opens the full command palette), one-click chips (candle, paper plate, terminal, overheat zones, undo) and the chat panel toggle.
@@ -22,7 +22,7 @@ Deep link: /historicalcharts/#layer=1&preset=terminal&tab=ai&chart=SYN-002&tf=da
 - Four whole-layout presets (keys 1-4 in Layer 1): zen (TradingView Zen), plate (O'Neil Editorial Plate), terminal (Anarchist Terminal: watchlist, earnings, console, 1% risk pad), studio (Motion / Shorts Studio: bar-bound timeline, 9:16 / 16:9 / 1:1 PNG card, WebM recording).
 
 ## Core features
-- Canvas renderer shared by the live chart, PNG cards and WebM: weekly/daily HLC, candle, hollow candle or line; short/long MA; synthetic S&P 500 benchmark; RS pane; volume + volume MA; synthetic quarterly EPS/sales strip or panel; pivot line; replay veil. Dark default #090B0E, paper theme available.
+- Canvas renderer shared by the live chart, PNG cards and WebM: weekly/daily HLC, candle, hollow candle or line; short/long MA; synthetic S&P 500 benchmark; RS pane; volume + volume MA; synthetic quarterly EPS/sales strip or panel; pivot line; replay veil. Dark default #090B0E, paper theme available, plus two X-benchmark skins: x-lights-out (#000000) and x-dim (#15202B) with blue #1D9BF0, emerald #00BA7C, crimson #F4212E and gold #FFAD1F.
 - 0ms synchronous first paint before background IndexedDB hydration.
 - Three annotation tiers: author (teal), user (blue), AI (violet dash-dot with an [AI] badge). Dense indicator labels step aside or drop to the glyph alone.
 - Bar replay: nothing after the cursor bar is read, scaled, drawn, listed or exported. Today's Blind (60s) hides ticker, dates and hints, then scores a sealed Entry / Wait / Stop decision against the pivot.
@@ -33,7 +33,7 @@ Deep link: /historicalcharts/#layer=1&preset=terminal&tab=ai&chart=SYN-002&tf=da
 - Private chart packs: one .wat-pack.json file {format: "wat-pack", version: 1, title, charts: [{id?, title, symbol?, interval: "daily"|"weekly", bars: [{date, o, h, l, c, v, benchmark?}] | series: {daily, weekly}, fundamentals?, annotations?}]} loads up to 500 charts at once from a file the user picks on their own machine or their own Drive folder. Pack charts are stored only in the browser's IndexedDB and, when the user has connected storage, in their own WeAreAllTraders/workspace.wat.json. The public bundle ships no pack and the page never fetches one.
 
 ## scene.wat.json (format wat-scene, schemaVersion 1)
-theme (pirate-night | paper-classic), preset (zen | plate | terminal | studio), barStyle (ohlc | candle | hollow | line), scale (log | linear), style {plotBg, barUp, barDown, maShortColor, maShortPeriod, maShortWidth, maLongColor, maLongPeriod, maLongWidth, pivotColor, rsColor, sp500Color}, panels {volumeRatio 8-34, rsRatio 0-30, fundamentalsRatio 0-28}, overlays {maShort, maLong, rs, sp500, pivot, volMa, grid, motionAnnotations}, ui {accent, font grotesk|mono|serif, density, radius, grid off|dots|lines, frame none|plate, callouts off|quiet|full, fund off|strip|panel, watermark, axisWidth, layers {author, user, ai}}, card {ratio, title, captions}, layout (tree of {id, type:"split", dir:"row"|"col", children[]} and {id, type:"module", module, size?, flex?} with exactly one chart module), motionAnnotations (per chart: callout, arrow, zone, trend, hline, caption).
+theme (pirate-night | x-lights-out | x-dim | paper-classic), preset (zen | plate | terminal | studio), barStyle (ohlc | candle | hollow | line), scale (log | linear), style {plotBg, barUp, barDown, maShortColor, maShortPeriod, maShortWidth, maLongColor, maLongPeriod, maLongWidth, pivotColor, rsColor, sp500Color}, panels {volumeRatio 8-34, rsRatio 0-30, fundamentalsRatio 0-28}, overlays {maShort, maLong, rs, sp500, pivot, volMa, grid, motionAnnotations}, ui {accent, font grotesk|mono|serif, density, radius, grid off|dots|lines, frame none|plate, callouts off|quiet|full, fund off|strip|panel, watermark, axisWidth, layers {author, user, ai}}, card {ratio, title, captions}, layout (tree of {id, type:"split", dir:"row"|"col", children[]} and {id, type:"module", module, size?, flex?} with exactly one chart module), motionAnnotations (per chart: callout, arrow, zone, trend, hline, caption).
 
 ## Browser API (window.WAT v1)
 - getState() -> {releaseId, chartId, tf, bar, date, play, playing, blind, speed, storage, viewport, trade, annotations, preset, layer, modules, stateRevision}

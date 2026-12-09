@@ -1,46 +1,241 @@
 <!doctype html>
-<html lang="en" data-wat-theme="pirate-night" data-mode="ink" data-font="grotesk">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
-  <meta name="description" content="We Are All Traders · Zero-login historical chart study workbench. Bar-by-bar replay, universal CSV drag-and-drop, direct canvas manipulation, and bring-your-own Google Drive.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="We Are All Traders · Before a chart, we are all traders. A zero-login, zero-paywall, zero-server-log chart study workbench: bar-by-bar replay, universal CSV drag-and-drop, and your own Google Drive.">
   <link rel="canonical" href="https://wearealltraders.org/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="We Are All Traders">
-  <meta property="og:title" content="We Are All Traders — Historical Chart Study Workbench">
-  <meta property="og:description" content="Zero-login historical chart study workbench. Bar-by-bar replay, universal CSV drag-and-drop, and bring-your-own Google Drive.">
+  <meta property="og:title" content="We Are All Traders — Before a chart, we are all traders.">
+  <meta property="og:description" content="No login, no subscription paywall, no server records. Chess has Lichess. Traders deserved a workbench that belongs to everyone, too.">
   <meta property="og:url" content="https://wearealltraders.org/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="We Are All Traders — Historical Chart Study Workbench">
-  <meta name="twitter:description" content="Zero-login historical chart study workbench. Bar-by-bar replay, universal CSV drag-and-drop, and bring-your-own Google Drive.">
+  <meta name="twitter:title" content="We Are All Traders — Before a chart, we are all traders.">
+  <meta name="twitter:description" content="No login, no subscription paywall, no server records. A public workbench for studying charts one bar at a time.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="css/app.css?v=10">
+  <link rel="stylesheet" href="css/landing.css?v=13">
+  <script src="js/i18n.js?v=13"></script>
+  <script src="js/landing.js?v=13"></script>
+  <script src="data/catalog.js?v=13" async></script>
   <title>We Are All Traders</title>
 </head>
-<body class="landing">
-  <main class="landing-card">
-    <span class="landing-brand">
+<body>
+  <a class="skip" href="#main" data-i18n-ko="본문으로 건너뛰기">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="./" aria-label="We Are All Traders">
       <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <g transform="rotate(45 12 12)"><path class="bm-ink" d="M12 1.5v21"/><rect class="bm-ink bm-body" x="9" y="6" width="6" height="12"/></g>
         <g transform="rotate(-45 12 12)"><path class="bm-accent" d="M12 1.5v21"/><rect class="bm-accent bm-fill" x="9" y="6" width="6" height="12"/></g>
       </svg>
-      <span>WE ARE ALL TRADERS<i>.ORG</i></span>
-    </span>
-    <h1>Read market history<br>one bar at a time</h1>
-    <p>No sign-up. No server logs. Open immediately.<br>Study bases and breakouts on synthetic leader plates or drop your own CSV, drag axes and panels directly, hack the entire screen as plain <code>scene.wat.json</code>, and sync to your own Google Drive.</p>
-    <div class="landing-actions">
-      <a class="btn solid" href="historicalcharts/index.html">Open Historical Charts <span aria-hidden="true">↗</span></a>
-      <a class="btn" href="llms.txt">llms.txt</a>
-    </div>
-    <div class="landing-creed"><span>SERVER LOGS: 0</span><span>OWN YOUR DRIVE</span><span>NO GATEKEEPERS</span><span>objective = <b>love</b></span></div>
-    <nav class="landing-links" aria-label="Transparency and legal">
-      <a href="donate/">Ledger <b>$0</b> · Transparency</a>
-      <a href="privacy/">Privacy</a>
+      <span class="brand-word">WE ARE ALL TRADERS<i>.ORG</i></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary" data-i18n-aria-ko="주요 메뉴">
+      <a href="#manifesto" data-i18n-ko="철학">Philosophy</a>
+      <a href="#workbench" data-i18n-ko="기능">Features</a>
+      <a href="donate/" data-lang-link="donate/" data-i18n-ko="투명 장부">Open Ledger</a>
     </nav>
-    <p class="landing-disc">Educational &amp; research tool using synthetic CC0-1.0 data and simulated paper trades. Not investment advice.</p>
+    <div class="lang" role="group" aria-label="Language" data-i18n-aria-ko="언어">
+      <button type="button" data-set-lang="ko" lang="ko" aria-pressed="false" aria-label="한국어">KO</button>
+      <button type="button" data-set-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button>
+    </div>
+    <a class="pill pill-sm" href="historicalcharts/index.html"><span data-i18n-ko="차트 열기">Open charts</span> <span class="arr" aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <!-- ============ ACT 1 · full-bleed cinematic hero ============ -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <canvas class="stage-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-copy" id="heroCopy">
+        <p class="eyebrow hero-in hero-in-1"><span class="dot" aria-hidden="true"></span><span data-i18n-ko="차트 공부를 위한 공공 작업대">A public workbench for studying charts</span></p>
+        <h1 class="display hero-in hero-in-2" id="heroTitle" data-i18n-ko="차트 앞에 서면,&#10;우리는 모두 트레이더다.">Before a chart,&#10;we are all traders.</h1>
+        <p class="lede hero-in hero-in-3" data-i18n-ko="로그인도, 구독 페이월도, 서버 기록도 없이.&#10;체스에 Lichess가 있듯, 트레이더에게도 모두의 작업대가 필요했습니다.">No login, no subscription paywall, no server records.&#10;Chess has Lichess. Traders needed a workbench that belongs to everyone, too.</p>
+        <div class="cta-row hero-in hero-in-4">
+          <a class="pill pill-lg" href="historicalcharts/index.html"><span data-i18n-ko="지금 바로 차트 열기">Open the charts now</span> <span class="arr" aria-hidden="true">↗</span></a>
+          <a class="pill pill-lg pill-ghost" href="#story"><span data-i18n-ko="우리의 철학 읽기">Read our philosophy</span> <span class="arr arr-down" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <ul class="trust hero-in hero-in-5" aria-label="Operating facts" data-i18n-aria-ko="운영 사실">
+        <li>SERVER LOGS: <b>0</b></li>
+        <li>YEAR 1: <b>$8.50</b></li>
+        <li>MONTHLY SERVER: <b>$0.00</b></li>
+        <li>BROKER API: <b>0%</b></li>
+      </ul>
+    </section>
+
+    <!-- ============ ACT 2 · pinned scroll-scrubbed story (4 chapters) ============ -->
+    <section class="story" id="story" aria-label="Four chapters" data-i18n-aria-ko="네 개의 장">
+      <div class="story-stage" id="storyStage">
+        <canvas class="stage-canvas" id="storyCanvas" aria-hidden="true"></canvas>
+        <div class="story-copy">
+          <article class="chapter" data-ch="0">
+            <canvas class="chapter-still" aria-hidden="true"></canvas>
+            <div class="chapter-text">
+              <p class="kicker"><b>01</b><span data-i18n-ko="The Noise Dissolves">Chapter one</span></p>
+              <h2 data-i18n-ko="소음을 걷어내다">The noise dissolves.</h2>
+              <p class="quote" data-i18n-ko="차트 하나 보려는데 왜 매달 결제와 계정 추적부터 통과해야 할까요?">Why should looking at one chart start with a monthly bill and an account that tracks you?</p>
+              <p class="facts" data-i18n-ko="팝업 0 · 구독 배너 0 · 로그인 벽 0 · 추적 쿠키 0">0 pop-ups · 0 upsell banners · 0 login walls · 0 tracking cookies</p>
+            </div>
+          </article>
+          <article class="chapter" data-ch="1">
+            <canvas class="chapter-still" aria-hidden="true"></canvas>
+            <div class="chapter-text">
+              <p class="kicker"><b>02</b><span data-i18n-ko="One Bar at a Time">Chapter two</span></p>
+              <h2 data-i18n-ko="보이지 않는 내일 앞에서">One bar at a time.</h2>
+              <p class="quote" data-i18n-ko="지나간 차트에 선을 긋는 건 쉽습니다. 진짜 실력은 아직 열리지 않은 다음 봉 앞에서 길러집니다.">Drawing lines on a finished chart is easy. Real skill is built in front of the next bar that has not opened yet.</p>
+              <p class="facts" data-i18n-ko="SYN-001 주봉 · 베이스 수축 → 피벗 74.10 → 거래량 돌파">SYN-001 weekly · base contraction → pivot 74.10 → volume breakout</p>
+            </div>
+          </article>
+          <article class="chapter" data-ch="2">
+            <canvas class="chapter-still" aria-hidden="true"></canvas>
+            <div class="chapter-text">
+              <p class="kicker"><b>03</b><span data-i18n-ko="0 Bytes on Our Server">Chapter three</span></p>
+              <h2 data-i18n-ko="기록은 오직 당신의 것">0 bytes on our server.</h2>
+              <p class="quote" data-i18n-ko="당신의 매매 일지와 전략은 플랫폼의 자산이 아닙니다. 서버 DB 0. 처음부터 끝까지 당신의 손에 남습니다.">Your journal and your strategies are not a platform's asset. Zero server database. From the first bar to the last, they stay in your hands.</p>
+              <p class="facts" data-i18n-ko="내 브라우저 IndexedDB → JSON 3개 → 내 Google Drive (drive.file)">Your browser's IndexedDB → 3 JSON files → your own Google Drive (drive.file)</p>
+            </div>
+          </article>
+          <article class="chapter" data-ch="3">
+            <canvas class="chapter-still" aria-hidden="true"></canvas>
+            <div class="chapter-text">
+              <p class="kicker"><b>04</b><span data-i18n-ko="Hackable by Hand &amp; AI">Chapter four</span></p>
+              <h2 data-i18n-ko="당신의 눈과 손에 맞추다">Hackable by hand &amp; AI.</h2>
+              <p class="quote" data-i18n-ko="플랫폼이 정해준 화면에 맞추지 마세요. 버튼으로, 말로, AI로 — 차트 전체를 내 작업대로 만드세요.">Don't bend to a screen a platform chose for you. With buttons, with words, with AI — make the whole chart your own workbench.</p>
+              <p class="facts" data-i18n-ko="말로 바꾸기 · 드래그 조립 · TradingView · Yahoo · Stooq · KRX CSV 드롭">Change it by words · drag to assemble · drop TradingView · Yahoo · Stooq · KRX CSV</p>
+            </div>
+          </article>
+        </div>
+        <ol class="story-rail" id="storyRail" aria-hidden="true">
+          <li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ ACT 3 · scroll-lit manifesto ============ -->
+    <section class="manifesto" id="manifesto" aria-labelledby="mfEyebrow">
+      <p class="eyebrow" id="mfEyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n-ko="선언 · 우리가 믿는 것">Manifesto · what we believe</span></p>
+      <div class="mf-body" id="mfBody">
+        <p class="mf-line" data-mf-en="Tim Berners-Lee never patented the web." data-mf-ko="팀 버너스리는 웹에 특허를 걸지 않았습니다.">Tim Berners-Lee never patented the web.</p>
+        <p class="mf-line" data-mf-en="Jonas Salk gave his vaccine to everyone. Could you patent the sun?" data-mf-ko="조나스 소크는 백신을 모두에게 나누었습니다. 태양에 특허를 낼 수는 없으니까요.">Jonas Salk gave his vaccine to everyone. Could you patent the sun?</p>
+        <p class="mf-line" data-mf-en="Lichess proved you can be the best with no ads and no subscriptions." data-mf-ko="Lichess는 광고도 구독도 없이 최고가 될 수 있음을 증명했습니다.">Lichess proved you can be the best with no ads and no subscriptions.</p>
+        <p class="mf-line" data-mf-en="We believe a chart should be the same." data-mf-ko="우리는 차트도 그래야 한다고 믿습니다.">We believe a chart should be the same.</p>
+        <p class="mf-line mf-strong" data-mf-en="*There is no ticket booth on this ship.*" data-mf-ko="*이 배에는 매표소가 없습니다.*"><em>There is no ticket booth on this ship.</em></p>
+        <p class="mf-line" data-mf-en="Not somebody's paid funnel, but *a shared workbench* where people who dig into charts seriously can stay for a long time." data-mf-ko="누군가의 유료 퍼널이 아니라, 차트를 진지하게 파는 사람들이 오래 머무는 *공동의 작업대.*">Not somebody's paid funnel, but <em>a shared workbench</em> where people who dig into charts seriously can stay for a long time.</p>
+        <p class="mf-line mf-code" data-mf-en="objective = *love.*" data-mf-ko="objective = *love.*">objective = <em>love.</em></p>
+      </div>
+    </section>
+
+    <!-- ============ ACT 4 · interactive bento showcase ============ -->
+    <section class="bench" id="workbench" aria-labelledby="benchTitle">
+      <header class="sec-head reveal">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n-ko="작업대 둘러보기">Walk the workbench</span></p>
+        <h2 class="headline" id="benchTitle" data-i18n-ko="매표소 대신,&#10;열려 있는 작업대.">An open workbench&#10;instead of a ticket booth.</h2>
+        <p class="sub" data-i18n-ko="스킨 하나를 골라 그대로 들어가 보세요. 가입 화면은 나오지 않습니다.">Pick a skin and walk straight in. No sign-up screen will appear.</p>
+      </header>
+
+      <div class="bento" id="bento">
+        <a class="card skin reveal" data-skin="pirate-night" href="historicalcharts/index.html?theme=pirate-night">
+          <span class="skin-plate"><canvas class="skin-canvas" aria-hidden="true"></canvas></span>
+          <span class="skin-meta">
+            <span class="skin-name" data-i18n-ko="잉크 블랙">Ink Black</span>
+            <span class="skin-desc" data-i18n-ko="스위스 그리드 위 본 화이트, 앰버 신호 하나.">Bone type on a Swiss grid, one amber signal.</span>
+          </span>
+          <span class="skin-foot"><span class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="go"><span data-i18n-ko="이 스킨으로 열기">Open in this skin</span> <span class="arr" aria-hidden="true">↗</span></span></span>
+        </a>
+        <a class="card skin reveal" data-skin="x-lights-out" href="historicalcharts/index.html?theme=x-lights-out">
+          <span class="skin-plate"><canvas class="skin-canvas" aria-hidden="true"></canvas></span>
+          <span class="skin-meta">
+            <span class="skin-name" data-i18n-ko="X 블랙">X Black</span>
+            <span class="skin-desc" data-i18n-ko="순흑 위 에메랄드 양봉과 블루 액센트.">Emerald bars on pure black, a blue accent.</span>
+          </span>
+          <span class="skin-foot"><span class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="go"><span data-i18n-ko="이 스킨으로 열기">Open in this skin</span> <span class="arr" aria-hidden="true">↗</span></span></span>
+        </a>
+        <a class="card skin reveal" data-skin="x-dim" href="historicalcharts/index.html?theme=x-dim">
+          <span class="skin-plate"><canvas class="skin-canvas" aria-hidden="true"></canvas></span>
+          <span class="skin-meta">
+            <span class="skin-name" data-i18n-ko="X 딤">X Dim</span>
+            <span class="skin-desc" data-i18n-ko="깊은 네이비의 차분한 야간 모드.">A calm night mode in deep navy.</span>
+          </span>
+          <span class="skin-foot"><span class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="go"><span data-i18n-ko="이 스킨으로 열기">Open in this skin</span> <span class="arr" aria-hidden="true">↗</span></span></span>
+        </a>
+        <a class="card skin reveal" data-skin="paper-classic" href="historicalcharts/index.html?theme=paper-classic">
+          <span class="skin-plate"><canvas class="skin-canvas" aria-hidden="true"></canvas></span>
+          <span class="skin-meta">
+            <span class="skin-name" data-i18n-ko="오닐 종이">O'Neil Paper</span>
+            <span class="skin-desc" data-i18n-ko="인쇄 도판처럼 종이 위에 찍힌 주봉.">Weekly bars like a printed plate on paper.</span>
+          </span>
+          <span class="skin-foot"><span class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="go"><span data-i18n-ko="이 스킨으로 열기">Open in this skin</span> <span class="arr" aria-hidden="true">↗</span></span></span>
+        </a>
+
+        <article class="card ledger reveal">
+          <p class="card-tag" data-i18n-ko="투명 운영 장부">Open operating ledger</p>
+          <h3 data-i18n-ko="청구서를 숨기지 않습니다.">We don't hide the bills.</h3>
+          <dl class="kpis">
+            <div><dd class="num amber" data-count="8.5" data-decimals="2" data-prefix="$">$8.50</dd><dt data-i18n-ko="첫 해 도메인">Year 1 domain</dt></div>
+            <div><dd class="num emerald" data-count="0" data-decimals="2" data-prefix="$">$0.00</dd><dt data-i18n-ko="월 서버비">Monthly server</dt></div>
+            <div><dd class="num" data-count="0" data-decimals="0" data-prefix="$">$0</dd><dt data-i18n-ko="광고 · 페이월">Ads · paywalls</dt></div>
+          </dl>
+          <a class="text-link" href="donate/" data-lang-link="donate/"><span data-i18n-ko="장부 전체 보기">Read the whole ledger</span> <span class="arr" aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="card data reveal">
+          <p class="card-tag" data-i18n-ko="실전 데이터 자유">Bring your own data</p>
+          <h3 data-i18n-ko="끌어다 놓으면, 브라우저 안에서만.">Drop it in. It never leaves the browser.</h3>
+          <ul class="chips">
+            <li>TradingView <small>CSV</small></li>
+            <li>Yahoo <small>CSV</small></li>
+            <li>Stooq <small>CSV</small></li>
+            <li>KRX <small>CSV</small></li>
+            <li class="chip-wide">SEC EDGAR <small>XBRL</small></li>
+          </ul>
+          <p class="card-note" data-i18n-ko="일봉 CSV는 주봉으로 자동 집계되고, 분기 실적(XBRL)까지 100% 로컬에서 파싱됩니다.">Daily CSVs roll up into weekly bars, and quarterly earnings (XBRL) are parsed 100% locally.</p>
+        </article>
+
+        <article class="card safe reveal">
+          <div class="safe-head">
+            <p class="card-tag" data-i18n-ko="안심 설계 선언">Safe by design</p>
+            <h3 data-i18n-ko="주문 버튼이 없습니다. 연결할 계좌도 없습니다.">There is no order button. There is no account to connect.</h3>
+          </div>
+          <dl class="kpis kpis-safe">
+            <div><dd class="num" data-count="0" data-decimals="0" data-suffix="%">0%</dd><dt data-i18n-ko="브로커 API">Broker API</dt></div>
+            <div><dd class="num" data-count="0" data-decimals="0" data-suffix="%">0%</dd><dt data-i18n-ko="실주문 기능">Live orders</dt></div>
+            <div><dd class="num emerald">MIT</dd><dt data-i18n-ko="오픈소스">Open source</dt></div>
+          </dl>
+          <a class="text-link" href="https://github.com/binggulife-cloud/wearealltraders" target="_blank" rel="noopener noreferrer">github.com/binggulife-cloud/wearealltraders <span class="arr" aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ ACT 5 · finale ============ -->
+    <section class="finale" id="finale" aria-labelledby="finaleTitle">
+      <canvas class="stage-canvas" id="finaleCanvas" aria-hidden="true"></canvas>
+      <div class="finale-copy reveal">
+        <h2 class="headline" id="finaleTitle" data-i18n-ko="다음 봉은&#10;아직 열리지 않았습니다.">The next bar&#10;has not opened yet.</h2>
+        <p class="sub" data-i18n-ko="표도, 줄도, 계정도 없습니다. 차트 앞에 서기만 하면 됩니다.">No ticket, no queue, no account. Just stand in front of the chart.</p>
+        <a class="pill pill-xl" href="historicalcharts/index.html"><span data-i18n-ko="로그인 없이, 지금 첫 봉 열기">No login. Open your first bar now</span> <span class="arr" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
   </main>
+
+  <footer class="foot">
+    <nav class="foot-links" aria-label="Footer" data-i18n-aria-ko="바닥 메뉴">
+      <a href="historicalcharts/index.html">Historical Charts</a>
+      <a href="donate/" data-lang-link="donate/" data-i18n-ko="투명 장부">Open Ledger</a>
+      <a href="privacy/" data-lang-link="privacy/" data-i18n-ko="개인정보">Privacy</a>
+      <a href="llms.txt">llms.txt</a>
+      <a href="https://github.com/binggulife-cloud/wearealltraders" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a>
+    </nav>
+    <p class="foot-disc" data-i18n-ko="교육·연구용 도구입니다. 합성 CC0-1.0 데이터와 모의 매매만 다루며, 투자 조언이 아닙니다.">An educational and research tool. It uses synthetic CC0-1.0 data and simulated paper trades only. Not investment advice.</p>
+    <p class="foot-creed">SERVER LOGS: 0 · OWN YOUR DRIVE · NO GATEKEEPERS · objective = <b>love</b></p>
+  </footer>
+
+  <button class="motion-toggle" id="motionToggle" type="button" hidden aria-label="Pause motion">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="ico-pause" d="M8 5.5v13M16 5.5v13"/><path class="ico-play" d="M8.5 5.5v13l10-6.5z"/></svg>
+  </button>
 </body>
 </html>

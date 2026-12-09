@@ -942,7 +942,7 @@
       const st = scene.style || {};
       const ov = scene.overlays || {};
       const ui = scene.ui || store.defaultUi();
-      const isDark = scene.theme !== 'paper-classic';
+      const isDark = !store.THEMES[scene.theme] || store.THEMES[scene.theme].mode !== 'paper';
       const card = Boolean(o.card);
       const P = {
         plot: st.plotBg || pal.plotBg, grid: pal.gridMinor, grid2: pal.gridMajor,
@@ -954,9 +954,9 @@
         veil: pal.maskBg, hatch: pal.maskHatch, cross: pal.crosshair, tagBg: pal.tooltipBg, tagFg: pal.tooltipText,
         amber: pal.amber, ink: pal.ink, mute: pal.mute
       };
-      P.volUp = hexA(P.up, isDark ? 0.26 : 0.4, pal.volUp);
-      P.volDown = hexA(P.down, isDark ? 0.5 : 0.55, pal.volDown);
-      const F = store.FONTS;
+      P.volUp = hexA(P.up, pal.volUpAlpha || (isDark ? 0.26 : 0.4), pal.volUp);
+      P.volDown = hexA(P.down, pal.volDownAlpha || (isDark ? 0.5 : 0.55), pal.volDown);
+      const F = store.fontsFor(scene.theme);
       const fMono = F.mono;
       const fUi = F[ui.font] || F.grotesk;
       const plate = ui.frame === 'plate' && !card;

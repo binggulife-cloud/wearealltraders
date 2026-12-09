@@ -131,8 +131,77 @@
       maskBg: 'rgba(9,11,14,0.88)', maskHatch: 'rgba(236,231,219,0.08)',
       crosshair: 'rgba(236,231,219,0.50)', tooltipBg: '#ECE7DB', tooltipText: '#0A0A0B',
       amber: '#FFB224', ink: '#ECE7DB', mute: '#7C786F'
+    },
+    // X (x.com) benchmark skins. Four chromatic signals only — blue (RS · selection),
+    // emerald (up), crimson (down), gold (pivot · the slow key average) — on OLED black /
+    // midnight navy. The fast average is the brightest neutral so it never reads as a bar or
+    // as the pivot. barInk is the monochrome up-bar; vol*Alpha balance two saturated hues.
+    'x-lights-out': {
+      plotBg: '#000000', frame: '#2F3336',
+      gridMajor: 'rgba(231,233,234,0.11)', gridMinor: 'rgba(231,233,234,0.06)',
+      axis: '#E7E9EA', axisMuted: '#8B98A5',
+      barUp: '#00BA7C', barDown: '#F4212E', barInk: '#E7E9EA',
+      volUp: 'rgba(0,186,124,0.50)', volDown: 'rgba(244,33,46,0.56)', volUpAlpha: 0.5, volDownAlpha: 0.56, volMa: '#8B98A5',
+      maShort: '#E7E9EA', maLong: '#FFAD1F', rs: '#1D9BF0', sp500: '#536471', pivot: '#FFAD1F',
+      tradeBuy: '#5CE1B0', tradeSell: '#FF8A93',
+      noteAuthor: '#FFAD1F', noteUser: '#8ECDF8', noteAi: '#A891FF',
+      maskBg: 'rgba(0,0,0,0.88)', maskHatch: 'rgba(231,233,234,0.09)',
+      crosshair: 'rgba(231,233,234,0.50)', tooltipBg: '#E7E9EA', tooltipText: '#0F1419',
+      amber: '#FFAD1F', ink: '#E7E9EA', mute: '#8B98A5'
+    },
+    'x-dim': {
+      plotBg: '#15202B', frame: '#38444D',
+      gridMajor: 'rgba(247,249,249,0.11)', gridMinor: 'rgba(247,249,249,0.06)',
+      axis: '#F7F9F9', axisMuted: '#8B98A5',
+      barUp: '#00BA7C', barDown: '#F4212E', barInk: '#F7F9F9',
+      volUp: 'rgba(0,186,124,0.50)', volDown: 'rgba(244,33,46,0.58)', volUpAlpha: 0.5, volDownAlpha: 0.58, volMa: '#8B98A5',
+      maShort: '#F7F9F9', maLong: '#FFAD1F', rs: '#1D9BF0', sp500: '#6E7F8D', pivot: '#FFAD1F',
+      tradeBuy: '#5CE1B0', tradeSell: '#FF8A93',
+      noteAuthor: '#FFAD1F', noteUser: '#8ECDF8', noteAi: '#B3A0FF',
+      maskBg: 'rgba(21,32,43,0.88)', maskHatch: 'rgba(247,249,249,0.09)',
+      crosshair: 'rgba(247,249,249,0.50)', tooltipBg: '#F7F9F9', tooltipText: '#0F1419',
+      amber: '#FFAD1F', ink: '#F7F9F9', mute: '#8B98A5'
     }
   };
+
+  // Skin registry. `mode` is the CSS family (html[data-mode]); `accent` is the UI signal a
+  // skin ships with; `chrome` paints the browser toolbar (meta theme-color).
+  const THEMES = {
+    'pirate-night': { mode: 'ink', accent: '#FFB224', chrome: '#090B0E', en: 'Ink Black', ko: '잉크 블랙' },
+    'x-lights-out': { mode: 'ink', accent: '#1D9BF0', chrome: '#000000', en: 'X Black', ko: 'X 블랙' },
+    'x-dim': { mode: 'ink', accent: '#1D9BF0', chrome: '#15202B', en: 'X Dim', ko: 'X 딤' },
+    'paper-classic': { mode: 'paper', accent: '#FFB224', chrome: '#E9E3D4', en: "O'Neil Paper", ko: '오닐 종이' }
+  };
+  const THEME_ORDER = Object.keys(THEMES);
+  // Deep links and sentences may use short names: ?theme=x, #theme=dim, #theme=paper.
+  const THEME_ALIASES = {
+    ink: 'pirate-night', night: 'pirate-night', paper: 'paper-classic',
+    x: 'x-lights-out', 'x-black': 'x-lights-out', 'lights-out': 'x-lights-out', lightsout: 'x-lights-out', twitter: 'x-lights-out',
+    dim: 'x-dim', xdim: 'x-dim'
+  };
+  const resolveTheme = (name) => {
+    const key = String(name == null ? '' : name).trim().toLowerCase().replace(/[\s_]+/g, '-');
+    return Object.hasOwn(THEMES, key) ? key : (Object.hasOwn(THEME_ALIASES, key) ? THEME_ALIASES[key] : null);
+  };
+  const themeLabel = (name) => {
+    const meta = THEMES[name] || THEMES['pirate-night'];
+    return global.WATI18n && global.WATI18n.isKo() ? meta.ko : meta.en;
+  };
+  // One painter for every way a skin lands (button, sentence, patch, deep link): it swaps the
+  // palette defaults and carries the accent along unless the user picked their own.
+  function paintTheme(scene, name) {
+    const to = THEMES[name];
+    if (!to) return false;
+    const from = THEMES[scene.theme] || THEMES['pirate-night'];
+    const p = THEME_PALETTES[name];
+    scene.theme = name;
+    scene.style = Object.assign(scene.style || {}, {
+      plotBg: p.plotBg, barUp: p.barUp, barDown: p.barDown, maShortColor: p.maShort,
+      maLongColor: p.maLong, pivotColor: p.pivot, rsColor: p.rs, sp500Color: p.sp500
+    });
+    if (scene.ui && String(scene.ui.accent || '').toUpperCase() === from.accent) scene.ui.accent = to.accent;
+    return true;
+  }
 
   const FONTS = {
     grotesk: '"Helvetica Neue", Helvetica, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif',
@@ -140,6 +209,10 @@
     serif: 'ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Palatino, AppleMyungjo, "Nanum Myeongjo", "Noto Serif KR", Georgia, serif',
     display: '"Helvetica Neue", Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif'
   };
+  // X skins draw canvas text with the platform UI face, as x.com does; figures stay on the mono stack.
+  const X_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  const X_FONTS = Object.assign({}, FONTS, { grotesk: X_SANS, display: X_SANS });
+  const fontsFor = (themeName) => (/^x-/.test(String(themeName || '')) ? X_FONTS : FONTS);
 
   function defaultUi() {
     return {
@@ -151,7 +224,7 @@
   }
 
   function createDefaultScene(themeName) {
-    const t = themeName === 'paper-classic' ? 'paper-classic' : 'pirate-night';
+    const t = Object.hasOwn(THEMES, themeName) ? themeName : 'pirate-night';
     const p = THEME_PALETTES[t];
     return {
       format: 'wat-scene',
@@ -190,7 +263,7 @@
         grid: true,
         motionAnnotations: true
       },
-      ui: defaultUi(),
+      ui: Object.assign(defaultUi(), { accent: THEMES[t].accent }),
       card: { ratio: '9:16', title: '', captions: true },
       layout: global.WATLayout.presetLayout('zen'),
       motionAnnotations: {}
@@ -429,6 +502,12 @@
 
   const Store = {
     THEME_PALETTES,
+    THEMES,
+    THEME_ORDER,
+    resolveTheme,
+    themeLabel,
+    paintTheme,
+    fontsFor,
     FILES,
     MAX_BYTES,
     demoCharts,
@@ -628,12 +707,16 @@
       const root = document.documentElement;
       const sc = this.scene;
       const ui = sc.ui || defaultUi();
-      const pal = THEME_PALETTES[sc.theme] || THEME_PALETTES['pirate-night'];
+      const theme = Object.hasOwn(THEMES, sc.theme) ? sc.theme : 'pirate-night';
+      const meta = THEMES[theme];
+      const pal = THEME_PALETTES[theme];
       const st = sc.style || {};
-      root.setAttribute('data-wat-theme', sc.theme || 'pirate-night');
-      root.setAttribute('data-mode', sc.theme === 'paper-classic' ? 'paper' : 'ink');
+      root.setAttribute('data-wat-theme', theme);
+      root.setAttribute('data-mode', meta.mode);
       root.setAttribute('data-font', ui.font || 'grotesk');
-      const accent = /^#[0-9a-f]{6}$/i.test(ui.accent) ? ui.accent : '#FFB224';
+      const chrome = document.querySelector('meta[name="theme-color"]');
+      if (chrome && chrome.getAttribute('content') !== meta.chrome) chrome.setAttribute('content', meta.chrome);
+      const accent = /^#[0-9a-f]{6}$/i.test(ui.accent) ? ui.accent : meta.accent;
       const n = parseInt(accent.slice(1), 16);
       const lum = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
       const vars = {
@@ -654,18 +737,9 @@
     },
 
     setTheme(themeName, recordUndo) {
-      const t = themeName === 'pirate-night' ? 'pirate-night' : 'paper-classic';
-      if (recordUndo) this.pushUndo('테마 변경');
-      const p = THEME_PALETTES[t];
-      this.scene.theme = t;
-      this.scene.style.plotBg = p.plotBg;
-      this.scene.style.barUp = p.barUp;
-      this.scene.style.barDown = p.barDown;
-      this.scene.style.maShortColor = p.maShort;
-      this.scene.style.maLongColor = p.maLong;
-      this.scene.style.pivotColor = p.pivot;
-      this.scene.style.rsColor = p.rs;
-      this.scene.style.sp500Color = p.sp500;
+      const t = resolveTheme(themeName) || 'paper-classic';
+      if (recordUndo) this.pushUndo((global.WATI18n && !global.WATI18n.isKo() ? 'Skin · ' : '스킨 · ') + themeLabel(t));
+      paintTheme(this.scene, t);
       this.applyThemeDom();
       this.emit('theme');
     },

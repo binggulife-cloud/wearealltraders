@@ -23,7 +23,7 @@
     preset: includes('zen', 'plate', 'terminal', 'studio'),
     // 0 = quiet chart, 1 = workbench. View state only; it is not part of Undo.
     layer: includes(0, 1),
-    theme: includes('paper-classic', 'pirate-night'),
+    theme: includes('paper-classic', 'pirate-night', 'x-lights-out', 'x-dim'),
     barStyle: includes('ohlc', 'candle', 'hollow', 'line'),
     scale: includes('log', 'linear'),
     style: {

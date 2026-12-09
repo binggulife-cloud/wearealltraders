@@ -490,6 +490,11 @@ the top level of `colors`; the light theme mirrors them under `colors.paper.*`.
 Runtime switches via `html[data-mode="ink" | "paper"]`; the scene file stores
 the theme as `pirate-night` or `paper-classic`.
 
+Two further **skins** — `x-lights-out` and `x-dim` — benchmark the X (x.com)
+interface. They are dark (`data-mode="ink"`) and are scoped by
+`html[data-wat-theme="x-lights-out" | "x-dim"]`, so they override tokens and
+geometry without touching the two themes above. See *X benchmark skins* below.
+
 ### Dual Themes
 
 **`pirate-night` — 잉크 블랙 (default, dark)**
@@ -519,6 +524,51 @@ the theme as `pirate-night` or `paper-classic`.
 - **Amber** is darkened for paper: text uses **#92681C**
   (`color-mix(in srgb, #FFB224 52%, #1B1714)`), marks use **#B4730A**.
 - **Positive (#047857) / Negative (#B91C1C)**, bars **#181512 / #C42B2B**.
+
+### X benchmark skins
+
+**`x-lights-out` — X 블랙 (Lights Out)** and **`x-dim` — X 딤 (Dim)** are opt-in
+skins: one click on the header swatches, a sentence in the `wat>` bar ("X 스킨",
+"X 블랙", "X 딤", "트위터 테마", "lights out", "dim"), or a link
+(`?theme=x-lights-out`, `#theme=x-dim`). Every switch is one Undo entry.
+
+| Token | x-lights-out | x-dim |
+|:--|:--|:--|
+| Background / plot | `#000000` | `#15202B` |
+| Surface (search, inputs, bubbles) | `#16181C` | `#1E2732` |
+| Hairline (every rule, 1px) | `#2F3336` | `#38444D` |
+| Text | `#E7E9EA` | `#F7F9F9` |
+| Secondary text | `#8B98A5` | `#8B98A5` |
+| Primary — X blue (selection, focus, CTA, RS line) | `#1D9BF0` | `#1D9BF0` |
+| Up bar / positive — X emerald | `#00BA7C` | `#00BA7C` |
+| Down bar — X crimson | `#F4212E` | `#F4212E` |
+| Negative text (lifted for 4.5:1) | `#FF4D57` | `#FF5A64` |
+| Pivot, author notes, slow average — X gold | `#FFAD1F` | `#FFAD1F` |
+| Fast average (brightest neutral) | `#E7E9EA` | `#F7F9F9` |
+| Benchmark line, dashed | `#536471` | `#6E7F8D` |
+| Modal scrim | `rgba(91,112,131,.4)` | `rgba(91,112,131,.4)` |
+
+- **Four chromatic signals only.** Blue is selection and relative strength,
+  emerald is up, crimson is down, gold is the pivot and the slow key average.
+  Everything else is a neutral, so the chart stays sharp without glare.
+- **Secondary text is `#8B98A5`**, which holds 4.5:1 on every X surface (7.1 on
+  `#000000`, 6.0 on `#16181C`, 5.6 on `#15202B`, 5.1 on `#1E2732`). X's own
+  `#71767B` reaches 4.58 only on pure black, so it is used for the status line
+  in `x-lights-out` and nowhere on a raised surface.
+- **Selected states are a blue tint with blue text** (`--x-select`), which keeps
+  small labels above 4.5:1. Solid blue with white text (3.0:1, as on x.com) is
+  reserved for the primary button, the send button, the user's chat bubble and
+  the toast.
+- **Geometry.** Pills (`9999px`) for the ticker picker, segments, buttons, chips
+  and the floating `wat>` command pill; circles for rail tools and icon buttons
+  with a `rgba(231,233,234,.1)` hover halo; `16px` hairline cards, menus and
+  modals with no drop shadow. Menus and floating strips use X's soft glow
+  instead of a shadow. Tabs carry a 4px rounded blue indicator.
+- **Type.** The platform UI face (`-apple-system, BlinkMacSystemFont,
+  "Segoe UI", Roboto, "Apple SD Gothic Neo", sans-serif`) for chrome and canvas
+  labels; figures stay on the mono stack with `tabular-nums`.
+- **The accent follows the skin** (amber ↔ X blue) unless the user has picked
+  their own accent, which is kept. A dark layout preset keeps the X skin on.
 
 ### Chart series
 
@@ -652,6 +702,9 @@ on paper. Chat bubbles from the assistant use an inset 2px amber left rule
 instead of a drop shadow.
 
 ## Shapes
+
+The X benchmark skins replace this section's rule with pills and 16px cards
+(see *X benchmark skins*); what follows describes the two house themes.
 
 Radius is **0px** everywhere — buttons, panels, inputs, chips, swatches. The only
 exceptions are functional: `kbd` hints at 3px, scrollbar thumbs at 9px, and

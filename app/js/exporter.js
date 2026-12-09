@@ -38,8 +38,8 @@
     const scene = store.scene;
     const ui = scene.ui || store.defaultUi();
     const pal = store.THEME_PALETTES[scene.theme] || store.THEME_PALETTES['pirate-night'];
-    const F = store.FONTS;
-    const isDark = scene.theme !== 'paper-classic';
+    const F = store.fontsFor(scene.theme);
+    const isDark = !store.THEMES[scene.theme] || store.THEMES[scene.theme].mode !== 'paper';
     const blind = o.forceBlind != null ? o.forceBlind : store.isBlind();
     const bg = scene.style.plotBg || pal.plotBg;
     const ink = pal.ink;

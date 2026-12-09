@@ -96,6 +96,29 @@
       return label;
     },
 
+    /* ---- skins: one click, one Undo entry, a short cross-fade ---- */
+    setSkin(name, opt) {
+      const store = global.WATStore;
+      const id = store.resolveTheme(name);
+      if (!id || id === store.scene.theme) return false;
+      const run = () => store.setTheme(id, true);
+      const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (document.startViewTransition && !reduced && !document.hidden) {
+        const vt = document.startViewTransition(run);
+        [vt.ready, vt.finished, vt.updateCallbackDone].forEach((pr) => pr && pr.catch(() => {}));
+      } else run();
+      if (!opt || opt.toast !== false) {
+        this.toast(t('Skin · ', '스킨 · ') + store.themeLabel(id), { action: t('Undo ⌘Z', '되돌리기 ⌘Z'), run: () => this.undo() });
+      }
+      return true;
+    },
+
+    syncSkin() {
+      const store = global.WATStore;
+      const cur = Object.hasOwn(store.THEMES, store.scene.theme) ? store.scene.theme : 'pirate-night';
+      document.querySelectorAll('#skinDots [data-skin]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.skin === cur)));
+    },
+
     redo() {
       const label = global.WATStore.redo();
       if (label) {
@@ -411,6 +434,7 @@
       global.WATLayout.render(store.scene);
       document.body.dataset.preset = store.scene.preset || 'zen';
       this.syncHeader();
+      this.syncSkin();
       this.syncReplayBar();
       global.WATLayout.update(reason);
       global.WATCustomizer.render(reason);
@@ -418,10 +442,12 @@
       global.WATChart.requestDraw();
     },
 
-    /* deep link: #layer=1&preset=terminal&tab=ai&chart=SYN-002&tf=daily&theme=paper */
+    /* deep link: #layer=1&preset=terminal&tab=ai&chart=SYN-002&tf=daily&theme=paper
+       A skin may also ride the query string: ?theme=x-lights-out · ?theme=x-dim · #theme=x-dim */
     applyHash() {
       const q = new URLSearchParams(location.hash.slice(1));
       const store = global.WATStore;
+      const skin = store.resolveTheme(q.get('theme') || new URLSearchParams(location.search).get('theme'));
       const C = global.WATCustomizer;
       let touched = false;
       const adopt = (patch) => {
@@ -431,8 +457,7 @@
         } catch (e) { /* an unknown value keeps the last valid state */ }
       };
       if (global.WATLayout.PRESETS[q.get('preset')]) adopt({ preset: q.get('preset') });
-      if (q.get('theme') === 'paper') adopt({ theme: 'paper-classic' });
-      else if (q.get('theme') === 'ink') adopt({ theme: 'pirate-night' });
+      if (skin) adopt({ theme: skin });
       if (store.chartsById[q.get('chart')]) { store.workspace.chartId = q.get('chart'); touched = true; }
       if (q.get('tf') === 'daily' || q.get('tf') === 'weekly') {
         const ch = store.getActiveChart();
@@ -460,6 +485,16 @@
       $('btnBlind60').addEventListener('click', () => (store.blind60Active() ? replay.endBlind60(false) : replay.startBlind60(false)));
       $('layer').addEventListener('click', () => this.setLayer(this.ui.layer ? 0 : 1));
       if ($('btnLangToggle')) $('btnLangToggle').addEventListener('click', () => global.WATI18n && global.WATI18n.toggle());
+      if ($('skinDots')) {
+        $('skinDots').addEventListener('click', (e) => {
+          const dot = e.target.closest('[data-skin]');
+          if (!dot) return;
+          // On a phone only the current swatch is shown: tapping it walks to the next skin.
+          const order = store.THEME_ORDER;
+          const next = dot.getAttribute('aria-pressed') === 'true' ? order[(order.indexOf(dot.dataset.skin) + 1) % order.length] : dot.dataset.skin;
+          if (dot.getAttribute('aria-pressed') !== 'true' || (global.matchMedia && global.matchMedia('(max-width: 760px)').matches)) this.setSkin(next);
+        });
+      }
       if ($('btnUnlockLock')) $('btnUnlockLock').addEventListener('click', () => this.setLayer(0));
       if ($('btnUnlockBench')) $('btnUnlockBench').addEventListener('click', () => this.setBench(!this.ui.bench));
       document.querySelectorAll('[data-ub-preset]').forEach((b) => {
@@ -994,8 +1029,9 @@
       } catch (e) { /* storage unavailable: defaults */ }
 
       /* 1. synchronous first paint: scene tree → modules → chart, no storage in the way */
-      const deep = location.hash.length > 1;
-      if (deep) this.applyHash();
+      const deep = location.hash.length > 1 || /[?&]theme=/.test(location.search);
+      const deepFirst = deep && this.applyHash();
+      const firstScene = store.scene;
       store.applyThemeDom();
       store.getMotionAnnotations(store.workspace.chartId);
       global.WATLayout.mount($('stage'), {
@@ -1034,7 +1070,9 @@
       /* 2. background: IndexedDB hydration, then the sandboxed indicators */
       this.ready = store.hydrate().then(() => {
         store.hydrated = true;
-        if (deep && this.applyHash()) store.emit('deeplink', 'hydrate');
+        // A deep link that landed on a browser with nothing saved yet is kept too, so the skin is still there on the next plain visit.
+        const again = deep && this.applyHash();
+        if (again || (deepFirst && store.scene === firstScene)) store.emit('deeplink', 'hydrate');
         this.applyBench();
         global.WATChart.resetView();
         this.sync('hydrated');

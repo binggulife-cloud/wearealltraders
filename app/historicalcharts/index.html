@@ -21,25 +21,25 @@
   <title>Historical Charts · We Are All Traders</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.json">
-  <link rel="stylesheet" href="../css/app.css?v=10">
-  <script defer src="../data/catalog.js?v=10"></script>
-  <script defer src="../js/uploader.js?v=10"></script>
-  <script defer src="../js/i18n.js?v=11"></script>
-  <script defer src="../js/layout.js?v=10"></script>
-  <script defer src="../js/storage.js?v=10"></script>
-  <script defer src="../js/indicator-frame.js?v=10"></script>
-  <script defer src="../js/indicator-sandbox.js?v=10"></script>
-  <script defer src="../js/chart.js?v=10"></script>
-  <script defer src="../js/exporter.js?v=10"></script>
-  <script defer src="../js/replay.js?v=10"></script>
-  <script defer src="../js/modules.js?v=10"></script>
-  <script defer src="../js/customizer.js?v=10"></script>
-  <script defer src="../js/ai-connect.js?v=10"></script>
-  <script defer src="../js/chat.js?v=10"></script>
-  <script defer src="../js/drive-sync.js?v=10"></script>
-  <script defer src="../js/agent-bridge.js?v=10"></script>
-  <script defer src="../js/app.js?v=10"></script>
-  <script defer src="../js/mcp-bridge.js?v=10"></script>
+  <link rel="stylesheet" href="../css/app.css?v=13">
+  <script defer src="../data/catalog.js?v=13"></script>
+  <script defer src="../js/uploader.js?v=13"></script>
+  <script defer src="../js/i18n.js?v=13"></script>
+  <script defer src="../js/layout.js?v=13"></script>
+  <script defer src="../js/storage.js?v=13"></script>
+  <script defer src="../js/indicator-frame.js?v=13"></script>
+  <script defer src="../js/indicator-sandbox.js?v=13"></script>
+  <script defer src="../js/chart.js?v=13"></script>
+  <script defer src="../js/exporter.js?v=13"></script>
+  <script defer src="../js/replay.js?v=13"></script>
+  <script defer src="../js/modules.js?v=13"></script>
+  <script defer src="../js/customizer.js?v=13"></script>
+  <script defer src="../js/ai-connect.js?v=13"></script>
+  <script defer src="../js/chat.js?v=13"></script>
+  <script defer src="../js/drive-sync.js?v=13"></script>
+  <script defer src="../js/agent-bridge.js?v=13"></script>
+  <script defer src="../js/app.js?v=13"></script>
+  <script defer src="../js/mcp-bridge.js?v=13"></script>
 </head>
 <body data-layer="0" data-bench="0" data-preset="zen" data-chat="closed">
 
@@ -85,6 +85,12 @@
     <span class="lock-ico" id="lockIcon" aria-hidden="true">🔒</span>
     <span class="layer-t" id="lockLabel" data-i18n-ko="잠금">Locked</span>
   </button>
+  <div class="skin-dots" id="skinDots" role="group" aria-label="Skin" data-i18n-aria-ko="스킨">
+    <button class="skin-dot" type="button" data-skin="pirate-night" aria-pressed="true" title="Skin · Ink Black" data-i18n-title-ko="스킨 · 잉크 블랙" aria-label="Ink Black skin" data-i18n-aria-ko="잉크 블랙 스킨"><i aria-hidden="true"></i></button>
+    <button class="skin-dot" type="button" data-skin="x-lights-out" aria-pressed="false" title="Skin · X Black (Lights Out)" data-i18n-title-ko="스킨 · X 블랙 (Lights Out)" aria-label="X Black skin" data-i18n-aria-ko="X 블랙 스킨"><i aria-hidden="true"></i></button>
+    <button class="skin-dot" type="button" data-skin="x-dim" aria-pressed="false" title="Skin · X Dim (midnight navy)" data-i18n-title-ko="스킨 · X 딤 (미드나잇 네이비)" aria-label="X Dim skin" data-i18n-aria-ko="X 딤 스킨"><i aria-hidden="true"></i></button>
+    <button class="skin-dot" type="button" data-skin="paper-classic" aria-pressed="false" title="Skin · O'Neil Paper" data-i18n-title-ko="스킨 · 오닐 종이" aria-label="O'Neil Paper skin" data-i18n-aria-ko="오닐 종이 스킨"><i aria-hidden="true"></i></button>
+  </div>
   <button class="top-btn lang-btn" id="btnLangToggle" type="button" aria-pressed="false" aria-keyshortcuts="L" title="Switch language (EN / KO)  L">EN</button>
 </header>
 
@@ -138,8 +144,8 @@
   <form class="chatbar-form" id="chatForm" autocomplete="off">
     <span class="prompt" aria-hidden="true">wat&gt;</span>
     <input id="chatInput" type="text" spellcheck="false" autocomplete="off" aria-label="Ask or hack the chart" aria-keyshortcuts="Meta+K Control+K"
-      placeholder='Ask or hack the chart — e.g. "candles", "paper plate", "larger volume", "20 50 ma", "shorts card" (⌘K)'
-      data-i18n-ph-ko='차트에 말 걸기 — 예: "캔들로", "종이 도판", "거래량 크게", "20 50 이평", "쇼츠 카드" (⌘K)'>
+      placeholder='Ask or hack the chart — e.g. "candles", "X skin", "larger volume", "20 50 ma", "shorts card" (⌘K)'
+      data-i18n-ph-ko='차트에 말 걸기 — 예: "캔들로", "X 스킨", "거래량 크게", "20 50 이평", "쇼츠 카드" (⌘K)'>
   </form>
   <button class="ai-chip" id="btnAiConnectBar" type="button" data-linked="false" aria-haspopup="dialog" aria-controls="aiConnectDialog" title="3-Tier AI Connect (Local · BYOK · Web AI · wat-mcp)" data-i18n-title-ko="3단 AI 연결 설정 (로컬 즉시 · 내 API 키 · 웹 AI · wat-mcp)">
     <i class="dot" aria-hidden="true"></i><span>AI · Local</span>
